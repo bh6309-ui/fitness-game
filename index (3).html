@@ -1,0 +1,2803 @@
+<!DOCTYPE html>
+<html lang="zh-TW"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6ImU1MzJlZTE3NDhmMzVlYzA5NDhjNzI4ODgzMWYwYjZmZTU3OThhZWIiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIxMDkwMTkxODkxMzE5MTIyNzM3MyIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjXzYxNmJkM2E1Nzk3MjdiMTBfZml0bmVzc19zdXJ2aXZvci5odG1sLTE1MCJ9LCJleHAiOjE3OTY5ODE1MjEsImlhdCI6MTc5Njk3NzkyMSwiYWxnIjoiUlMyNTYifQ.PLP8aCVpOnzQgYXv5xl3NdDgiJFmwAJfTZYiN3pYOVN3JFNjTgvTfjrPuBh0iOAZ8Qoa3HGDCRrHxNBS-_Blg0_RZlawc0ulaF6EQhTlrPubz0JQ_xb1W5JgfzgpN6ikz7JfHHlJO517iKZdMcVJml1oRrdKLiQFAflmOwEPtiv_8n9a_ji2vRQwlYJ9DZfNUiLcBdhXlDrJsAMaiC8X9TpBylUNpAdnoml8DVkNbzpSFQ5DsT6---JPocGP20MNVU0M3nDwu-Aid7vU0-_b19uZ0_auHRACJ_7BKKhd_Cgum7Y7iuF8rlaRu5RTR_Qm_ZxBrMfz8S6g8ChRjMiYEA","c_616bd3a579727b10_fitness_survivor.html-150")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3.8-flash","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025","gemini-3-flash-preview"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>健身倖存者：熱量大作戰 v2.2.2 - 全服多人連線版</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&amp;display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    body, html {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      overflow: hidden; background-color: #0b0f19;
+      font-family: 'Noto Sans TC', sans-serif; color: #f8fafc;
+    }
+    canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
+    }
+    .maple-btn {
+      background: linear-gradient(180deg, #ffbe3b 0%, #f59e0b 100%);
+      border: 2px solid #fffbeb;
+      box-shadow: 0 4px 0 #b45309, 0 8px 16px rgba(0,0,0,0.4);
+      color: #451a03; font-weight: 900;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+    .maple-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #b45309, 0 4px 8px rgba(0,0,0,0.4); }
+    .maple-btn-blue {
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      border: 2px solid #e0f2fe;
+      box-shadow: 0 4px 0 #0369a1, 0 8px 16px rgba(0,0,0,0.4);
+      color: #ffffff; font-weight: 900;
+    }
+    .maple-btn-blue:active { transform: translateY(3px); box-shadow: 0 1px 0 #0369a1; }
+    .maple-btn-purple {
+      background: linear-gradient(180deg, #c084fc 0%, #7e22ce 100%);
+      border: 2px solid #f3e8ff;
+      box-shadow: 0 4px 0 #581c87, 0 8px 16px rgba(0,0,0,0.4);
+      color: #ffffff; font-weight: 900;
+    }
+    .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: rgba(15,23,42,0.5); border-radius: 99px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.4); border-radius: 99px; }
+    @keyframes floatSlow { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-6px); } }
+    .animate-float { animation: floatSlow 2.6s ease-in-out infinite; }
+  </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.pointer-events-auto{pointer-events:auto}.fixed{position:fixed}.relative{position:relative}.inset-0{inset:0px}.inset-x-0{left:0px;right:0px}.inset-x-3{left:0.75rem;right:0.75rem}.bottom-3{bottom:0.75rem}.left-0{left:0px}.left-1\/2{left:50%}.right-0{right:0px}.top-0{top:0px}.top-12{top:3rem}.top-8{top:2rem}.z-20{z-index:20}.z-30{z-index:30}.z-40{z-index:40}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:0.25rem}.mb-2{margin-bottom:0.5rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.ml-1{margin-left:0.25rem}.mt-1{margin-top:0.25rem}.mt-2{margin-top:0.5rem}.block{display:block}.inline-block{display:inline-block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-11{height:2.75rem}.h-14{height:3.5rem}.h-2{height:0.5rem}.h-2\.5{height:0.625rem}.h-4{height:1rem}.h-40{height:10rem}.h-6{height:1.5rem}.h-8{height:2rem}.h-full{height:100%}.max-h-\[62vh\]{max-height:62vh}.max-h-\[65vh\]{max-height:65vh}.max-h-\[68vh\]{max-height:68vh}.w-11{width:2.75rem}.w-14{width:3.5rem}.w-24{width:6rem}.w-36{width:9rem}.w-4{width:1rem}.w-52{width:13rem}.w-6{width:1.5rem}.w-8{width:2rem}.w-full{width:100%}.max-w-6xl{max-width:72rem}.max-w-full{max-width:100%}.max-w-lg{max-width:32rem}.max-w-md{max-width:28rem}.max-w-sm{max-width:24rem}.max-w-xl{max-width:36rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-end{align-items:flex-end}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-amber-400{--tw-border-opacity:1;border-color:rgb(251 191 36 / var(--tw-border-opacity, 1))}.border-amber-400\/40{border-color:rgb(251 191 36 / 0.4)}.border-amber-400\/50{border-color:rgb(251 191 36 / 0.5)}.border-amber-400\/60{border-color:rgb(251 191 36 / 0.6)}.border-amber-500{--tw-border-opacity:1;border-color:rgb(245 158 11 / var(--tw-border-opacity, 1))}.border-amber-500\/40{border-color:rgb(245 158 11 / 0.4)}.border-emerald-400\/60{border-color:rgb(52 211 153 / 0.6)}.border-emerald-500\/40{border-color:rgb(16 185 129 / 0.4)}.border-indigo-400{--tw-border-opacity:1;border-color:rgb(129 140 248 / var(--tw-border-opacity, 1))}.border-indigo-400\/50{border-color:rgb(129 140 248 / 0.5)}.border-indigo-500\/40{border-color:rgb(99 102 241 / 0.4)}.border-rose-400\/50{border-color:rgb(251 113 133 / 0.5)}.border-rose-500\/40{border-color:rgb(244 63 94 / 0.4)}.border-sky-400\/50{border-color:rgb(56 189 248 / 0.5)}.border-sky-500\/40{border-color:rgb(14 165 233 / 0.4)}.border-slate-500{--tw-border-opacity:1;border-color:rgb(100 116 139 / var(--tw-border-opacity, 1))}.border-slate-500\/50{border-color:rgb(100 116 139 / 0.5)}.border-slate-600{--tw-border-opacity:1;border-color:rgb(71 85 105 / var(--tw-border-opacity, 1))}.border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85 / var(--tw-border-opacity, 1))}.border-slate-700\/70{border-color:rgb(51 65 85 / 0.7)}.border-slate-700\/80{border-color:rgb(51 65 85 / 0.8)}.border-white{--tw-border-opacity:1;border-color:rgb(255 255 255 / var(--tw-border-opacity, 1))}.bg-amber-400{--tw-bg-opacity:1;background-color:rgb(251 191 36 / var(--tw-bg-opacity, 1))}.bg-amber-500{--tw-bg-opacity:1;background-color:rgb(245 158 11 / var(--tw-bg-opacity, 1))}.bg-amber-500\/20{background-color:rgb(245 158 11 / 0.2)}.bg-blue-500{--tw-bg-opacity:1;background-color:rgb(59 130 246 / var(--tw-bg-opacity, 1))}.bg-emerald-500{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.bg-emerald-500\/20{background-color:rgb(16 185 129 / 0.2)}.bg-indigo-600{--tw-bg-opacity:1;background-color:rgb(79 70 229 / var(--tw-bg-opacity, 1))}.bg-pink-400{--tw-bg-opacity:1;background-color:rgb(244 114 182 / var(--tw-bg-opacity, 1))}.bg-purple-500{--tw-bg-opacity:1;background-color:rgb(168 85 247 / var(--tw-bg-opacity, 1))}.bg-purple-600{--tw-bg-opacity:1;background-color:rgb(147 51 234 / var(--tw-bg-opacity, 1))}.bg-red-500{--tw-bg-opacity:1;background-color:rgb(239 68 68 / var(--tw-bg-opacity, 1))}.bg-rose-950\/80{background-color:rgb(76 5 25 / 0.8)}.bg-sky-400{--tw-bg-opacity:1;background-color:rgb(56 189 248 / var(--tw-bg-opacity, 1))}.bg-sky-500\/20{background-color:rgb(14 165 233 / 0.2)}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.bg-slate-800\/80{background-color:rgb(30 41 59 / 0.8)}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-slate-900\/90{background-color:rgb(15 23 42 / 0.9)}.bg-slate-950{--tw-bg-opacity:1;background-color:rgb(2 6 23 / var(--tw-bg-opacity, 1))}.bg-slate-950\/75{background-color:rgb(2 6 23 / 0.75)}.bg-slate-950\/80{background-color:rgb(2 6 23 / 0.8)}.bg-slate-950\/85{background-color:rgb(2 6 23 / 0.85)}.bg-slate-950\/90{background-color:rgb(2 6 23 / 0.9)}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.from-amber-300{--tw-gradient-from:#fcd34d var(--tw-gradient-from-position);--tw-gradient-to:rgb(252 211 77 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-amber-400{--tw-gradient-from:#fbbf24 var(--tw-gradient-from-position);--tw-gradient-to:rgb(251 191 36 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-rose-500{--tw-gradient-from:#f43f5e var(--tw-gradient-from-position);--tw-gradient-to:rgb(244 63 94 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.via-yellow-200{--tw-gradient-to:rgb(254 240 138 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #fef08a var(--tw-gradient-via-position), var(--tw-gradient-to)}.to-emerald-400{--tw-gradient-to:#34d399 var(--tw-gradient-to-position)}.to-orange-400{--tw-gradient-to:#fb923c var(--tw-gradient-to-position)}.to-rose-500{--tw-gradient-to:#f43f5e var(--tw-gradient-to-position)}.bg-clip-text{-webkit-background-clip:text;background-clip:text}.p-1{padding:0.25rem}.p-2{padding:0.5rem}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.pr-1{padding-right:0.25rem}.pt-1{padding-top:0.25rem}.pt-2{padding-top:0.5rem}.text-left{text-align:left}.text-center{text-align:center}.text-2xl{font-size:1.5rem;line-height:2rem}.text-4xl{font-size:2.25rem;line-height:2.5rem}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-black{font-weight:900}.font-bold{font-weight:700}.font-medium{font-weight:500}.leading-relaxed{line-height:1.625}.tracking-tight{letter-spacing:-0.025em}.tracking-wide{letter-spacing:0.025em}.text-amber-200{--tw-text-opacity:1;color:rgb(253 230 138 / var(--tw-text-opacity, 1))}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77 / var(--tw-text-opacity, 1))}.text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36 / var(--tw-text-opacity, 1))}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183 / var(--tw-text-opacity, 1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.text-indigo-200{--tw-text-opacity:1;color:rgb(199 210 254 / var(--tw-text-opacity, 1))}.text-indigo-300{--tw-text-opacity:1;color:rgb(165 180 252 / var(--tw-text-opacity, 1))}.text-rose-200{--tw-text-opacity:1;color:rgb(254 205 211 / var(--tw-text-opacity, 1))}.text-rose-300{--tw-text-opacity:1;color:rgb(253 164 175 / var(--tw-text-opacity, 1))}.text-rose-400{--tw-text-opacity:1;color:rgb(251 113 133 / var(--tw-text-opacity, 1))}.text-sky-200{--tw-text-opacity:1;color:rgb(186 230 253 / var(--tw-text-opacity, 1))}.text-sky-300{--tw-text-opacity:1;color:rgb(125 211 252 / var(--tw-text-opacity, 1))}.text-sky-400{--tw-text-opacity:1;color:rgb(56 189 248 / var(--tw-text-opacity, 1))}.text-slate-200{--tw-text-opacity:1;color:rgb(226 232 240 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-950{--tw-text-opacity:1;color:rgb(2 6 23 / var(--tw-text-opacity, 1))}.text-transparent{color:transparent}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.underline{-webkit-text-decoration-line:underline;text-decoration-line:underline}.accent-amber-500{accent-color:#f59e0b}.shadow{--tw-shadow:0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color), 0 1px 2px -1px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.hover\:bg-amber-500\/30:hover{background-color:rgb(245 158 11 / 0.3)}.hover\:bg-indigo-500:hover{--tw-bg-opacity:1;background-color:rgb(99 102 241 / var(--tw-bg-opacity, 1))}.hover\:bg-rose-900:hover{--tw-bg-opacity:1;background-color:rgb(136 19 55 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-700:hover{--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-800:hover{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.hover\:text-amber-300:hover{--tw-text-opacity:1;color:rgb(252 211 77 / var(--tw-text-opacity, 1))}.hover\:text-sky-300:hover{--tw-text-opacity:1;color:rgb(125 211 252 / var(--tw-text-opacity, 1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.focus\:border-amber-400:focus{--tw-border-opacity:1;border-color:rgb(251 191 36 / var(--tw-border-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}@media (min-width: 640px){.sm\:inline-flex{display:inline-flex}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.sm\:flex-row{flex-direction:row}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}}</style></head>
+<body>
+
+  <!-- 遊戲主畫布 -->
+  <canvas id="gameCanvas" width="948" height="671"></canvas>
+
+  <!-- 全域頂部公告與連線狀態條 -->
+  <div id="globalBannerBar" class="fixed top-0 left-0 right-0 z-40 pointer-events-none flex justify-center pt-1 px-2">
+    <div class="pointer-events-auto flex items-center gap-2 bg-slate-950/90 border border-amber-500/40 rounded-full px-3 py-1 text-[11px] shadow-lg max-w-full">
+      <span id="cloudStatusDot" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold shrink-0">🌐 全服雲端已連線</span>
+      <span id="onlineCounterBadge" class="sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/40 font-bold shrink-0">
+        👥 在線: <b id="onlineCountNum">1</b>
+      </span>
+      <span id="globalNoticeText" class="text-amber-200 truncate font-medium">📢 歡迎來到《健身倖存者》全服雲端連線版！</span>
+      <button onclick="openPublishModal()" class="ml-1 px-2 py-0.5 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold shrink-0 transition">
+        🔗 發佈連結
+      </button>
+    </div>
+  </div>
+
+  <!-- 系統訊息 Toast -->
+  <div id="toastContainer" class="fixed top-12 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 pointer-events-none w-full max-w-md px-4"></div>
+
+  <!-- ==================== 1. 會員登入與註冊大廳 ==================== -->
+  <div id="authOverlay" class="fixed inset-0 z-30 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+    <div class="glass-panel w-full max-w-md rounded-3xl p-6 border-2 border-amber-400/40 relative overflow-hidden">
+      <div class="text-center mb-4">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-bold mb-2">
+          ⚡ 2.5D Q版健身動作 RPG • 全服雲端版
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-yellow-200 to-orange-400">
+          健身倖存者：熱量大作戰
+        </h1>
+        <p class="text-xs text-slate-400 mt-1">跨裝置雲端存檔 • 主城即時同框 • 組隊燃脂討伐</p>
+      </div>
+
+      <!-- 登入 / 註冊切換標籤 -->
+      <div class="grid grid-cols-2 gap-2 p-1 bg-slate-900/90 rounded-2xl mb-4 border border-slate-700/70">
+        <button id="tabLoginBtn" onclick="switchAuthTab('login')" class="py-2 rounded-xl font-bold text-sm bg-amber-500 text-slate-950 shadow transition">
+          🔑 會員登入
+        </button>
+        <button id="tabRegisterBtn" onclick="switchAuthTab('register')" class="py-2 rounded-xl font-bold text-sm text-slate-300 hover:text-white transition">
+          ✨ 申請新帳號
+        </button>
+      </div>
+
+      <!-- 登入表單 -->
+      <form id="loginForm" onsubmit="handleLoginSubmit(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">玩家帳號</label>
+          <input id="loginUser" type="text" required="" placeholder="輸入帳號 (測試可用 T01)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-white text-sm focus:outline-none focus:border-amber-400">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">登入密碼</label>
+          <input id="loginPass" type="password" required="" placeholder="輸入密碼 (測試可用 T01)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-white text-sm focus:outline-none focus:border-amber-400">
+        </div>
+        <button type="submit" id="loginSubmitBtn" class="maple-btn w-full py-3 rounded-2xl text-base tracking-wide mt-2">
+          🚀 進入健身主城
+        </button>
+        <div class="flex items-center justify-between pt-2 text-xs text-slate-400">
+          <button type="button" onclick="quickTestLogin()" class="text-sky-400 hover:text-sky-300 font-bold underline">
+            ⚡ 一鍵測試帳號登入 (T01)
+          </button>
+          <button type="button" onclick="openGmAuthModal()" class="text-amber-400 hover:text-amber-300 font-bold">
+            👑 GM 管理者入口
+          </button>
+        </div>
+      </form>
+
+      <!-- 註冊表單 -->
+      <form id="registerForm" onsubmit="handleRegisterSubmit(event)" class="space-y-2.5 hidden">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">設定帳號 *</label>
+            <input id="regUser" type="text" required="" minlength="2" maxlength="16" placeholder="2~16字英數" class="w-full px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-700 text-white text-sm focus:border-amber-400 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">設定密碼 *</label>
+            <input id="regPass" type="password" required="" minlength="2" maxlength="20" placeholder="設定密碼" class="w-full px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-700 text-white text-sm focus:border-amber-400 focus:outline-none">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">角色暱稱 *</label>
+          <input id="regNick" type="text" required="" maxlength="12" placeholder="主城頭頂顯示的帥氣名稱" class="w-full px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-700 text-white text-sm focus:border-amber-400 focus:outline-none">
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">電子信箱 (選填)</label>
+            <input id="regEmail" type="email" placeholder="找回帳號用" class="w-full px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-700 text-white text-sm focus:border-amber-400 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">初始體重 kg</label>
+            <input id="regWeight" type="number" min="30" max="250" value="70" class="w-full px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-700 text-white text-sm focus:border-amber-400 focus:outline-none">
+          </div>
+        </div>
+        <button type="submit" id="regSubmitBtn" class="maple-btn-blue w-full py-3 rounded-2xl text-base mt-2">
+          ✨ 完成註冊並建立角色
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== 2. 新手捏臉與初始武器選擇 ==================== -->
+  <div id="charCreateOverlay" class="fixed inset-0 z-30 hidden flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md">
+    <div class="glass-panel w-full max-w-lg rounded-3xl p-6 border-2 border-sky-400/50">
+      <h2 class="text-xl font-black text-center text-sky-300 mb-1">🎨 打造你的 Q 版健身勇者</h2>
+      <p class="text-xs text-center text-slate-400 mb-4">外觀與武器可隨時在遊戲中免費更換</p>
+
+      <div class="flex flex-col sm:flex-row items-center gap-4 mb-4">
+        <div class="w-36 h-40 rounded-2xl bg-slate-900/90 border border-slate-700 flex items-center justify-center relative shrink-0">
+          <canvas id="previewCharCanvas" width="140" height="150"></canvas>
+        </div>
+        <div class="flex-1 w-full space-y-3">
+          <div>
+            <label class="text-xs font-bold text-slate-300 block mb-1">髮型造型</label>
+            <div class="grid grid-cols-4 gap-1.5" id="hairStyleBtns">
+              <button type="button" onclick="setCreateAttr('hairStyle',0)" class="py-1.5 rounded-lg bg-slate-800 border border-amber-400 text-xs font-bold">刺蝟頭</button>
+              <button type="button" onclick="setCreateAttr('hairStyle',1)" class="py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs font-bold">馬尾辮</button>
+              <button type="button" onclick="setCreateAttr('hairStyle',2)" class="py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs font-bold">運動頭帶</button>
+              <button type="button" onclick="setCreateAttr('hairStyle',3)" class="py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs font-bold">雙丸子</button>
+            </div>
+          </div>
+          <div>
+            <label class="text-xs font-bold text-slate-300 block mb-1">髮色與運動服配色</label>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="setCreateAttr('hairColor','#fbbf24')" class="w-6 h-6 rounded-full bg-amber-400 border-2 border-white"></button>
+              <button type="button" onclick="setCreateAttr('hairColor','#38bdf8')" class="w-6 h-6 rounded-full bg-sky-400 border border-slate-600"></button>
+              <button type="button" onclick="setCreateAttr('hairColor','#f472b6')" class="w-6 h-6 rounded-full bg-pink-400 border border-slate-600"></button>
+              <button type="button" onclick="setCreateAttr('hairColor','#1e293b')" class="w-6 h-6 rounded-full bg-slate-800 border border-slate-500"></button>
+              <span class="text-slate-600">|</span>
+              <button type="button" onclick="setCreateAttr('outfitColor','#ef4444')" class="w-6 h-6 rounded-lg bg-red-500 border border-white"></button>
+              <button type="button" onclick="setCreateAttr('outfitColor','#3b82f6')" class="w-6 h-6 rounded-lg bg-blue-500 border border-slate-600"></button>
+              <button type="button" onclick="setCreateAttr('outfitColor','#10b981')" class="w-6 h-6 rounded-lg bg-emerald-500 border border-slate-600"></button>
+              <button type="button" onclick="setCreateAttr('outfitColor','#a855f7')" class="w-6 h-6 rounded-lg bg-purple-500 border border-slate-600"></button>
+            </div>
+          </div>
+          <div>
+            <label class="text-xs font-bold text-slate-300 block mb-1">初始鍛鍊武器</label>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button type="button" onclick="setCreateAttr('weapon','dumbbell')" id="wpBtn_dumbbell" class="p-2 rounded-xl bg-amber-500/20 border border-amber-400 text-xs font-bold text-amber-200">🏋️ 雙手啞鈴</button>
+              <button type="button" onclick="setCreateAttr('weapon','kettlebell')" id="wpBtn_kettlebell" class="p-2 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-slate-300">🔔 爆裂壺鈴</button>
+              <button type="button" onclick="setCreateAttr('weapon','rope')" id="wpBtn_rope" class="p-2 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-slate-300">➰ 疾風跳繩</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button onclick="finishCharCreation()" class="maple-btn w-full py-3 rounded-2xl text-base">
+        ⚔️ 確認外觀並進入聖光健身主城！
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== 3. 主城與戰鬥頂部 HUD ==================== -->
+  <div id="gameHud" class="fixed inset-x-0 top-8 z-20 pointer-events-none hidden px-3">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-start justify-between gap-2">
+      <!-- 左上角：角色狀態卡 -->
+      <div class="pointer-events-auto glass-panel rounded-2xl p-2.5 flex items-center gap-3 border border-slate-700/80">
+        <div class="w-11 h-11 rounded-xl bg-slate-800 border border-amber-400/50 flex items-center justify-center relative overflow-hidden">
+          <canvas id="hudAvatarCanvas" width="44" height="44"></canvas>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span id="hudNick" class="font-black text-sm text-white">測試戰神T01</span>
+            <span id="hudLevelBadge" class="px-1.5 py-0.5 rounded bg-amber-500 text-slate-950 font-black text-[11px]">Lv.1</span>
+            <span id="hudVipBadge" class="px-1.5 py-0.5 rounded bg-purple-600 text-white font-bold text-[10px]">VIP</span>
+          </div>
+          <!-- 血條與經驗條 -->
+          <div class="flex items-center gap-2 mt-1">
+            <div class="w-24 h-2 bg-slate-800 rounded-full overflow-hidden border border-slate-700">
+              <div id="hudHpBar" class="h-full bg-gradient-to-r from-rose-500 to-emerald-400 transition-all" style="width: 100%"></div>
+            </div>
+            <span id="hudExpText" class="text-[10px] text-slate-300 font-bold">0/100</span>
+            <span class="text-[11px] font-black text-sky-300">💎 <span id="hudGems">0</span>石</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右上角：功能快捷鈕 -->
+      <div class="pointer-events-auto flex flex-wrap items-center gap-1.5">
+        <button onclick="openModal('equipModal')" class="px-3 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-sky-500/40 text-xs font-bold text-sky-200 shadow">
+          🎒 裝備/背包
+        </button>
+        <button onclick="openModal('partyModal')" class="px-3 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-indigo-500/40 text-xs font-bold text-indigo-200 shadow">
+          🤝 組隊(<span id="hudPartyCount">1</span>/4)
+        </button>
+        <button onclick="openModal('codexModal')" class="px-3 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-rose-500/40 text-xs font-bold text-rose-200 shadow">
+          👾 圖鑑
+        </button>
+        <button onclick="openModal('settingsModal')" class="px-3 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-600 text-xs font-bold text-slate-200 shadow">
+          ⚙️ 角色
+        </button>
+        <button onclick="openGmAuthModal()" class="px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/60 text-xs font-black text-amber-300 shadow">
+          👑 GM
+        </button>
+        <button onclick="logoutGame()" class="px-2.5 py-2 rounded-xl bg-rose-950/80 hover:bg-rose-900 border border-rose-500/40 text-xs font-bold text-rose-200 shadow">
+          🚪 登出
+        </button>
+      </div>
+    </div>
+
+    <!-- 主城右側導航小提示（保留安全邊距不裁切） -->
+    <div id="townMiniGuide" class="max-w-6xl mx-auto mt-2 flex justify-end">
+      <div class="pointer-events-auto glass-panel rounded-2xl p-2.5 text-xs space-y-1.5 border border-slate-700/70 w-52">
+        <div class="font-black text-amber-300 flex items-center justify-between">
+          <span>🏰 聖光健身主城</span>
+          <span class="text-[10px] text-emerald-400">● 安全區</span>
+        </div>
+        <button onclick="interactNpc('blacksmith')" class="w-full text-left px-2 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-200 flex items-center justify-between">
+          <span>🔨 裝備鍛造師 (左)</span><span class="text-[10px] text-amber-400">強化</span>
+        </button>
+        <button onclick="interactNpc('trainer')" class="w-full text-left px-2 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-200 flex items-center justify-between">
+          <span>⚔️ 訓練領導員 (中)</span><span class="text-[10px] text-rose-400">出戰</span>
+        </button>
+        <button onclick="interactNpc('nutritionist')" class="w-full text-left px-2 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-200 flex items-center justify-between">
+          <span>🥤 營養補給師 (右)</span><span class="text-[10px] text-emerald-400">任務</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 戰鬥模式上方波次進度條 -->
+    <div id="battleTopBar" class="hidden max-w-md mx-auto mt-2 glass-panel rounded-2xl p-2.5 border border-rose-500/40 text-center pointer-events-auto">
+      <div class="flex items-center justify-between text-xs font-bold mb-1">
+        <span id="battleStageName" class="text-amber-300">🔥 糖分沼澤 - 第 1 波</span>
+        <span id="battleTimerText" class="text-rose-300">剩餘 60s</span>
+        <button onclick="retreatToTown()" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px]">🏳️ 回主城</button>
+      </div>
+      <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden border border-slate-700">
+        <div id="battleWaveBar" class="h-full bg-gradient-to-r from-amber-400 to-rose-500 transition-all" style="width: 0%"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部操作提示與虛擬按鍵（支援手機觸控與電腦鍵盤） -->
+  <div id="bottomControls" class="fixed bottom-3 inset-x-3 z-20 pointer-events-none hidden flex items-end justify-between max-w-6xl mx-auto">
+    <div class="glass-panel px-3 py-1.5 rounded-full text-[11px] text-slate-300 border border-slate-700/70">
+      🏃 <span class="text-amber-300 font-bold">WASD / 方向鍵 / 滑動螢幕</span> 移動 &nbsp;|&nbsp;
+      靠近 NPC 按 <span class="text-sky-300 font-bold">E 鍵</span> 或直接點擊 &nbsp;|&nbsp;
+      <span class="text-emerald-300 font-bold">空白鍵</span> 跳躍
+    </div>
+    <div class="pointer-events-auto flex items-center gap-2">
+      <button id="mobileInteractBtn" onclick="triggerNearbyNpc()" class="hidden w-14 h-14 rounded-full maple-btn-blue flex flex-col items-center justify-center text-xs shadow-xl">
+        <span>💬</span><span>對話</span>
+      </button>
+      <button onpointerdown="triggerPlayerJump()" class="w-14 h-14 rounded-full maple-btn flex flex-col items-center justify-center text-xs shadow-xl">
+        <span>🦘</span><span>跳躍</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== 4. 各種互動視窗 Modals ==================== -->
+
+  <!-- NPC 對話視窗 -->
+  <div id="npcModal" class="fixed inset-0 z-40 hidden flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+    <div class="glass-panel w-full max-w-md rounded-3xl p-5 border-2 border-amber-400/50">
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-2.5">
+          <div id="npcModalIcon" class="w-11 h-11 rounded-2xl bg-amber-500/20 border border-amber-400 flex items-center justify-center text-2xl">⚔️</div>
+          <div>
+            <h3 id="npcModalTitle" class="font-black text-lg text-amber-300">訓練領導員</h3>
+            <p id="npcModalSub" class="text-xs text-slate-400">選擇要討伐的熱量副本</p>
+          </div>
+        </div>
+        <button onclick="closeModal('npcModal')" class="w-8 h-8 rounded-full bg-slate-800 text-slate-400 hover:text-white font-bold">✕</button>
+      </div>
+      <div id="npcModalBody" class="space-y-2.5 max-h-[62vh] overflow-y-auto custom-scrollbar pr-1"></div>
+    </div>
+  </div>
+
+  <!-- 裝備與背包視窗 -->
+  <div id="equipModal" class="fixed inset-0 z-40 hidden flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+    <div class="glass-panel w-full max-w-lg rounded-3xl p-5 border-2 border-sky-400/50">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-black text-lg text-sky-300">🎒 健身裝備與運動背包</h3>
+        <button onclick="closeModal('equipModal')" class="w-8 h-8 rounded-full bg-slate-800 text-slate-400 hover:text-white font-bold">✕</button>
+      </div>
+      <div id="equipModalBody" class="space-y-3 max-h-[65vh] overflow-y-auto custom-scrollbar pr-1"></div>
+    </div>
+  </div>
+
+  <!-- 組隊大廳視窗（全服線上真人列表） -->
+  <div id="partyModal" class="fixed inset-0 z-40 hidden flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+    <div class="glass-panel w-full max-w-md rounded-3xl p-5 border-2 border-indigo-400/50">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h3 class="font-black text-lg text-indigo-300">🤝 全服線上組隊大廳</h3>
+          <p class="text-xs text-slate-400">組隊出戰可獲得全隊 +20% 經驗與傷害加成</p>
+        </div>
+        <button onclick="closeModal('partyModal')" class="w-8 h-8 rounded-full bg-slate-800 text-slate-400 hover:text-white font-bold">✕</button>
+      </div>
+      <div id="partyModalBody" class="space-y-3 max-h-[65vh] overflow-y-auto custom-scrollbar pr-1"></div>
+    </div>
+  </div>
+
+  <!-- 怪物圖鑑視窗 -->
+  <div id="codexModal" class="fixed inset-0 z-40 hidden flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+    <div class="glass-panel w-full max-w-lg rounded-3xl p-5 border-2 border-rose-400/50">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-black text-lg text-rose-300">👾 邪惡熱量怪物圖鑑</h3>
+        <button onclick="closeModal('codexModal')" class="w-8 h-8 rounded-full bg-slate-800 text-slate-400 hover:text-white font-bold">✕</button>
+      </div>
+      <div id="codexModalBody" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[65vh] overflow-y-auto custom-scrollbar pr-1"></div>
+    </div>
+  </div>
+
+  <!-- 角色資料與外觀設定視窗 -->
+  <div id="settingsModal" class="fixed inset-0 z-40 hidden flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+    <div class="glass-panel w-full max-w-md rounded-3xl p-5 border-2 border-slate-500/50">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-black text-lg text-white">⚙️ 角色檔案與免費造型更換</h3>
+        <button onclick="closeModal('settingsModal')" class="w-8 h-8 rounded-full bg-slate-800 text-slate-400 hover:text-white font-bold">✕</button>
+      </div>
+      <div id="settingsModalBody" class="space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- 戰鬥升級三選一卡牌視窗 -->
+  <div id="levelUpModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md">
+    <div class="glass-panel w-full max-w-xl rounded-3xl p-6 border-2 border-amber-400 text-center">
+      <div class="inline-block px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-black mb-1">⚡ 體能突破 LEVEL UP!</div>
+      <h3 class="text-xl font-black text-white mb-4">選擇一項健身強化被動技能</h3>
+      <div id="levelUpCards" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+    </div>
+  </div>
+
+  <!-- 戰鬥結算視窗 -->
+  <div id="battleResultModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md">
+    <div class="glass-panel w-full max-w-md rounded-3xl p-6 border-2 border-emerald-400/60 text-center">
+      <div id="resultBadge" class="text-4xl mb-2">🏆</div>
+      <h3 id="resultTitle" class="text-2xl font-black text-amber-300 mb-1">討伐成功！</h3>
+      <p id="resultSub" class="text-xs text-slate-300 mb-4">成功燃燒大量多餘卡路里！</p>
+      <div id="resultStats" class="bg-slate-900/90 rounded-2xl p-4 text-left space-y-2 text-sm border border-slate-700 mb-4"></div>
+      <button onclick="closeBattleResult()" class="maple-btn w-full py-3 rounded-2xl text-base">
+        🏰 領取獎勵並返回主城
+      </button>
+    </div>
+  </div>
+
+  <!-- GM 管理者驗證視窗 -->
+  <div id="gmAuthModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+    <div class="glass-panel w-full max-w-sm rounded-3xl p-5 border-2 border-amber-500">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-black text-lg text-amber-300">👑 GM 管理者控制台驗證</h3>
+        <button onclick="closeModal('gmAuthModal')" class="w-8 h-8 rounded-full bg-slate-800 text-slate-400">✕</button>
+      </div>
+      <p class="text-xs text-slate-300 mb-3">請輸入管理員通行碼（預設：<code class="text-amber-300 font-bold">GM999</code>）</p>
+      <input id="gmPassInput" type="password" placeholder="輸入 GM 通行碼" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm mb-3 focus:border-amber-400 focus:outline-none">
+      <button onclick="verifyGmPass()" class="maple-btn w-full py-2.5 rounded-xl text-sm">🔓 解鎖全服控制台</button>
+    </div>
+  </div>
+
+  <!-- GM 後台控制台視窗 -->
+  <div id="gmPanelModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-sm">
+    <div class="glass-panel w-full max-w-lg rounded-3xl p-5 border-2 border-amber-400">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-black text-lg text-amber-300">👑 GM 全服即時控制台</h3>
+        <button onclick="closeModal('gmPanelModal')" class="w-8 h-8 rounded-full bg-slate-800 text-slate-400">✕</button>
+      </div>
+      <div class="space-y-3 text-xs max-h-[68vh] overflow-y-auto custom-scrollbar pr-1">
+        <div>
+          <label class="font-bold text-slate-300 block mb-1">📢 全服即時跑馬燈公告</label>
+          <div class="flex gap-2">
+            <input id="gmNoticeInput" type="text" class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white">
+            <button onclick="saveGmConfig()" class="px-3 py-2 rounded-xl bg-amber-500 text-slate-950 font-black">發布</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="font-bold text-slate-300 block mb-1">⚡ 全服經驗倍率</label>
+            <input id="gmExpMultInput" type="number" step="0.5" min="0.5" max="20" value="1" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white">
+          </div>
+          <div>
+            <label class="font-bold text-slate-300 block mb-1">👾 怪物血量倍率</label>
+            <input id="gmHpMultInput" type="number" step="0.2" min="0.2" max="10" value="1" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white">
+          </div>
+        </div>
+        <div class="flex items-center justify-between bg-slate-900/90 p-3 rounded-xl border border-slate-700">
+          <span class="font-bold text-rose-300">🚧 全服維護模式（非 GM 無法登入）</span>
+          <input id="gmMaintToggle" type="checkbox" class="w-4 h-4 accent-amber-500">
+        </div>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button onclick="saveGmConfig()" class="maple-btn py-2.5 rounded-xl text-sm">💾 同步全服設定</button>
+          <button onclick="gmGiftSelf()" class="maple-btn-purple py-2.5 rounded-xl text-sm">💎 發送測試 500 鑽石</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 發佈與分享遊戲視窗 -->
+  <div id="publishModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+    <div class="glass-panel w-full max-w-md rounded-3xl p-5 border-2 border-indigo-400">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-black text-lg text-indigo-300">🔗 公開網頁發佈與分享</h3>
+        <button onclick="closeModal('publishModal')" class="w-8 h-8 rounded-full bg-slate-800 text-slate-400">✕</button>
+      </div>
+      <div class="space-y-3 text-xs text-slate-300">
+        <div class="bg-slate-900/90 p-3 rounded-2xl border border-emerald-500/40">
+          <div class="font-bold text-emerald-300 mb-1">✅ 已內建專屬 Firebase 全服雲端資料庫</div>
+          <p class="text-slate-400 leading-relaxed">
+            下載下方 <code class="text-amber-300">index.html</code> 上傳至 GitHub Pages 後，所有手機與電腦玩家皆會自動連上同一個雲端伺服器並看到彼此走動！
+          </p>
+        </div>
+        <button onclick="downloadStandaloneHtml()" class="maple-btn-blue w-full py-3 rounded-2xl text-sm">
+          ⬇️ 一鍵下載遊戲檔案 (index.html)
+        </button>
+        <div class="bg-slate-900/90 p-3 rounded-2xl border border-slate-700">
+          <div class="font-bold text-amber-300 mb-1">🌐 你的公開遊戲網址：</div>
+          <div class="flex items-center gap-2">
+            <input id="shareUrlInput" type="text" readonly="" value="https://bh6309-ui.github.io/fitness-game/" class="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-sky-300 text-[11px]">
+            <button onclick="copyShareUrl()" class="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-black">複製</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase SDK (Module) + 完整遊戲引擎 -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDoc, collection, onSnapshot, query, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // ==================== 0. 專屬全服雲端資料庫設定 ====================
+    const DEFAULT_PUBLIC_FIREBASE = {
+      apiKey: "AIzaSyA8SWybIkOXW-oI8lYTRnmDr1i0NO6qLGI",
+      authDomain: "planning-with-ai-3c0c2.firebaseapp.com",
+      projectId: "planning-with-ai-3c0c2",
+      storageBucket: "planning-with-ai-3c0c2.firebasestorage.app",
+      messagingSenderId: "638557585784",
+      appId: "1:638557585784:web:3b9adfa8fd8ccbf8ab488d"
+    };
+
+    const PUBLIC_APP_ID = "fitness-survivor-global-v2";
+
+    let fbApp = null, fbAuth = null, fbDb = null;
+    let isCloudReady = false;
+    let currentUserUid = null;
+    let remotePlayersMap = {};
+    let unsubPresence = null;
+    let unsubConfig = null;
+
+    // 瀏覽器安全 roundRect 墊片（防止部分手機或舊版瀏覽器繪製中斷）
+    if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
+      CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+        if (w < 2 * r) r = w / 2;
+        if (h < 2 * r) r = h / 2;
+        this.beginPath();
+        this.moveTo(x + r, y);
+        this.arcTo(x + w, y, x + w, y + h, r);
+        this.arcTo(x + w, y + h, x, y + h, r);
+        this.arcTo(x, y + h, x, y, r);
+        this.arcTo(x, y, x + w, y, r);
+        this.closePath();
+        return this;
+      };
+    }
+
+    function updateCloudBadge(connected, labelText) {
+      const dot = document.getElementById('cloudStatusDot');
+      if (!dot) return;
+      if (connected) {
+        dot.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold shrink-0";
+        dot.textContent = labelText || "🌐 全服雲端已連線";
+      } else {
+        dot.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold shrink-0";
+        dot.textContent = labelText || "☁️ 本地離線模式";
+      }
+    }
+
+    async function initCloudServices() {
+      try {
+        let cfg = DEFAULT_PUBLIC_FIREBASE;
+        let appId = PUBLIC_APP_ID;
+
+        // 若在內部預覽環境且無外部網址，亦可優先相容內部配置
+        if (typeof __firebase_config !== 'undefined' && __firebase_config && location.protocol === 'about:') {
+          cfg = JSON.parse(__firebase_config);
+          if (typeof __app_id !== 'undefined' && __app_id) appId = __app_id;
+        }
+
+        fbApp = initializeApp(cfg);
+        fbAuth = getAuth(fbApp);
+        fbDb = getFirestore(fbApp);
+
+        onAuthStateChanged(fbAuth, (user) => {
+          if (user) {
+            currentUserUid = user.uid;
+            isCloudReady = true;
+            updateCloudBadge(true, "🌐 全服雲端已連線");
+            startGlobalListeners(appId);
+          }
+        });
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token && cfg !== DEFAULT_PUBLIC_FIREBASE) {
+          await signInWithCustomToken(fbAuth, __initial_auth_token);
+        } else {
+          await signInAnonymously(fbAuth);
+        }
+      } catch (err) {
+        console.warn("Firebase 連線切換為本地備援:", err);
+        isCloudReady = false;
+        updateCloudBadge(false, "☁️ 單機備援模式");
+      }
+    }
+
+    function startGlobalListeners(appId) {
+      if (!fbDb) return;
+      try {
+        // 1. 監聽全服 GM 設定與公告
+        const cfgRef = doc(fbDb, 'artifacts', appId, 'public', 'data', 'server_config', 'global');
+        if (unsubConfig) unsubConfig();
+        unsubConfig = onSnapshot(cfgRef, (snap) => {
+          if (snap.exists()) {
+            const d = snap.data();
+            serverConfig = { ...serverConfig, ...d };
+            const noticeEl = document.getElementById('globalNoticeText');
+            if (noticeEl) noticeEl.textContent = "📢 " + (serverConfig.notice || "歡迎來到《健身倖存者》！");
+          }
+        }, (err) => console.warn("Config listener:", err));
+
+        // 2. 監聽全服線上玩家即時座標與狀態
+        const presCol = collection(fbDb, 'artifacts', appId, 'public', 'data', 'online_presence');
+        if (unsubPresence) unsubPresence();
+        unsubPresence = onSnapshot(presCol, (snap) => {
+          const now = Date.now();
+          const active = {};
+          let count = 0;
+          snap.forEach((docSnap) => {
+            const p = docSnap.data();
+            if (p && p.updatedAt && (now - p.updatedAt < 45000)) {
+              active[docSnap.id] = p;
+              count++;
+            }
+          });
+          remotePlayersMap = active;
+          const badge = document.getElementById('onlineCounterBadge');
+          const numEl = document.getElementById('onlineCountNum');
+          if (badge && numEl) {
+            badge.classList.remove('hidden');
+            numEl.textContent = Math.max(1, count);
+          }
+        }, (err) => console.warn("Presence listener:", err));
+      } catch (e) {
+        console.warn("Global listener error:", e);
+      }
+    }
+
+    // ==================== 1. 遊戲核心資料結構與預設帳號 ====================
+    let serverConfig = {
+      notice: "歡迎來到《健身倖存者》全服雲端連線版！靠近中間訓練領導員即可出戰！",
+      expMult: 1,
+      hpMult: 1,
+      maintenance: false
+    };
+
+    const MONSTER_CODEX = [
+      { id: 'boba', name: '珍奶史萊姆', kcal: 650, hp: 60, spd: 1.35, exp: 25, color: '#d97706', icon: '🧋', desc: '全糖加珍珠，高糖分黏液會減緩移動！' },
+      { id: 'fries', name: '邪惡炸薯條怪', kcal: 480, hp: 45, spd: 1.9, exp: 20, color: '#facc15', icon: '🍟', desc: '成群結隊高速衝鋒的酥脆反式脂肪！' },
+      { id: 'burger', name: '雙層起司巨無霸', kcal: 980, hp: 160, spd: 0.95, exp: 55, color: '#ea580c', icon: '🍔', desc: '厚重脂肪裝甲，需要強力重擊才能破防！' },
+      { id: 'cake', name: '鮮奶油魔王 (BOSS)', kcal: 2400, hp: 650, spd: 1.15, exp: 220, color: '#ec4899', icon: '🎂', desc: '甜食帝國領主，會發射草莓糖霜彈幕！' }
+    ];
+
+    const EQUIP_CATALOG = [
+      { id: 'wp_dumbbell', slot: 'weapon', name: '精鋼六角啞鈴', atk: 12, spd: 0, icon: '🏋️', rarity: '精良' },
+      { id: 'wp_kettlebell', slot: 'weapon', name: '爆裂火山壺鈴', atk: 18, spd: -0.2, icon: '🔔', rarity: '稀有' },
+      { id: 'wp_rope', slot: 'weapon', name: '音速碳纖跳繩', atk: 10, spd: 0.8, icon: '➰', rarity: '精良' },
+      { id: 'ar_tank', slot: 'armor', name: '透氣排汗戰袍', atk: 4, spd: 0.3, icon: '👕', rarity: '普通' },
+      { id: 'sh_runner', slot: 'shoes', name: '氣墊燃脂跑鞋', atk: 2, spd: 0.9, icon: '👟', rarity: '稀有' }
+    ];
+
+    function createDefaultProfile(username, password, nick, email = "", weight = 70) {
+      return {
+        username,
+        password,
+        nick: nick || username,
+        email,
+        weight: Number(weight) || 70,
+        level: 1,
+        exp: 0,
+        gems: 100,
+        totalKcal: 0,
+        vip: username.toUpperCase() === 'T01',
+        hairStyle: 0,
+        hairColor: '#fbbf24',
+        outfitColor: '#3b82f6',
+        weapon: 'dumbbell',
+        equip: {
+          weapon: 'wp_dumbbell',
+          armor: 'ar_tank',
+          shoes: 'sh_runner'
+        },
+        equipLevel: 1,
+        partyMembers: [nick || username]
+      };
+    }
+
+    // 初始化內建測試帳號 T01
+    function getLocalAccounts() {
+      try {
+        const raw = localStorage.getItem('fit_survivor_accounts_v2');
+        const map = raw ? JSON.parse(raw) : {};
+        if (!map['T01']) {
+          map['T01'] = createDefaultProfile('T01', 'T01', '測試戰神T01', 't01@fitness.gg', 68);
+          map['T01'].level = 6;
+          map['T01'].exp = 254;
+          map['T01'].gems = 350;
+          localStorage.setItem('fit_survivor_accounts_v2', JSON.stringify(map));
+        }
+        return map;
+      } catch (e) {
+        return { T01: createDefaultProfile('T01', 'T01', '測試戰神T01') };
+      }
+    }
+
+    function saveLocalAccount(profile) {
+      try {
+        const map = getLocalAccounts();
+        map[profile.username] = profile;
+        localStorage.setItem('fit_survivor_accounts_v2', JSON.stringify(map));
+      } catch (e) {}
+    }
+
+    async function syncProfileToCloud(profile) {
+      if (!profile) return;
+      saveLocalAccount(profile);
+      if (isCloudReady && fbDb) {
+        try {
+          const ref = doc(fbDb, 'artifacts', PUBLIC_APP_ID, 'public', 'data', 'players', profile.username);
+          await setDoc(ref, { ...profile, lastSeen: Date.now() }, { merge: true });
+        } catch (e) {
+          console.warn("Cloud save error:", e);
+        }
+      }
+    }
+
+    async function loadProfileFromCloud(username) {
+      if (isCloudReady && fbDb) {
+        try {
+          const ref = doc(fbDb, 'artifacts', PUBLIC_APP_ID, 'public', 'data', 'players', username);
+          const snap = await getDoc(ref);
+          if (snap.exists()) return snap.data();
+        } catch (e) {
+          console.warn("Cloud fetch error:", e);
+        }
+      }
+      const local = getLocalAccounts();
+      return local[username] || null;
+    }
+
+    // ==================== 2. 遊戲狀態機與主城實體 ====================
+    let currentPlayer = null;
+    let gameScreen = 'auth'; // 'auth' | 'create' | 'town' | 'battle'
+    let tempCreateProfile = createDefaultProfile('', '', '');
+
+    // 主城玩家座標（等角邏輯座標 -220 ~ +220）
+    const townPlayer = {
+      x: 0,
+      y: 65,
+      z: 0,
+      vz: 0,
+      dir: 1,
+      walkCycle: 0
+    };
+
+    // 主城三大功能 NPC（左鍛造、中出戰、右營養）
+    const TOWN_NPCS = [
+      { id: 'blacksmith', name: '裝備鍛造師', role: '強化武器裝備', x: -135, y: -35, color: '#38bdf8', icon: '🔨' },
+      { id: 'trainer', name: '訓練領導員', role: '進入熱量副本', x: 0, y: -95, color: '#f59e0b', icon: '⚔️' },
+      { id: 'nutritionist', name: '營養補給師', role: '每日燃脂補給', x: 135, y: -35, color: '#10b981', icon: '🥤' }
+    ];
+
+    // 鍵盤與觸控狀態
+    const keysPressed = {};
+    let pointerTarget = null;
+    let lastPresencePush = 0;
+
+    // 戰鬥系統狀態
+    const battleState = {
+      stageName: '糖分沼澤',
+      difficulty: 1,
+      hp: 100,
+      maxHp: 100,
+      x: 0,
+      y: 0,
+      dir: 1,
+      walkCycle: 0,
+      timer: 60,
+      wave: 1,
+      kills: 0,
+      kcalBurned: 0,
+      expGained: 0,
+      gemsGained: 0,
+      attackCooldown: 0,
+      weaponAngle: 0,
+      passives: { dmgMult: 1, spdMult: 1, areaMult: 1, regen: 0 },
+      enemies: [],
+      projectiles: [],
+      gems: [],
+      damageTexts: []
+    };
+
+    // ==================== 3. 登入 / 註冊 / 捏臉流程 ====================
+    window.switchAuthTab = function(tab) {
+      const loginForm = document.getElementById('loginForm');
+      const regForm = document.getElementById('registerForm');
+      const tabL = document.getElementById('tabLoginBtn');
+      const tabR = document.getElementById('tabRegisterBtn');
+      if (tab === 'login') {
+        loginForm.classList.remove('hidden');
+        regForm.classList.add('hidden');
+        tabL.className = "py-2 rounded-xl font-bold text-sm bg-amber-500 text-slate-950 shadow transition";
+        tabR.className = "py-2 rounded-xl font-bold text-sm text-slate-300 hover:text-white transition";
+      } else {
+        loginForm.classList.add('hidden');
+        regForm.classList.remove('hidden');
+        tabR.className = "py-2 rounded-xl font-bold text-sm bg-sky-500 text-slate-950 shadow transition";
+        tabL.className = "py-2 rounded-xl font-bold text-sm text-slate-300 hover:text-white transition";
+      }
+    };
+
+    window.handleLoginSubmit = async function(e) {
+      e.preventDefault();
+      const user = document.getElementById('loginUser').value.trim();
+      const pass = document.getElementById('loginPass').value.trim();
+      if (!user || !pass) return;
+
+      const btn = document.getElementById('loginSubmitBtn');
+      btn.textContent = "⏳ 連線驗證中...";
+      btn.disabled = true;
+
+      try {
+        let profile = await loadProfileFromCloud(user);
+        if (!profile && user.toUpperCase() === 'T01') {
+          profile = getLocalAccounts()['T01'];
+          await syncProfileToCloud(profile);
+        }
+
+        if (!profile) {
+          showToast("❌ 找不到此帳號，請先切換到「申請新帳號」！", "error");
+        } else if (profile.password !== pass) {
+          showToast("❌ 密碼錯誤，請重新確認！", "error");
+        } else if (serverConfig.maintenance && !profile.vip) {
+          showToast("🚧 伺服器目前維護中，僅限 GM 與 VIP 進入！", "error");
+        } else {
+          enterTownWithProfile(profile);
+        }
+      } finally {
+        btn.textContent = "🚀 進入健身主城";
+        btn.disabled = false;
+      }
+    };
+
+    window.quickTestLogin = async function() {
+      document.getElementById('loginUser').value = 'T01';
+      document.getElementById('loginPass').value = 'T01';
+      const profile = (await loadProfileFromCloud('T01')) || getLocalAccounts()['T01'];
+      enterTownWithProfile(profile);
+    };
+
+    window.handleRegisterSubmit = async function(e) {
+      e.preventDefault();
+      const user = document.getElementById('regUser').value.trim();
+      const pass = document.getElementById('regPass').value.trim();
+      const nick = document.getElementById('regNick').value.trim();
+      const email = document.getElementById('regEmail').value.trim();
+      const weight = document.getElementById('regWeight').value;
+
+      if (!user || !pass || !nick) return;
+      const existing = await loadProfileFromCloud(user);
+      if (existing) {
+        showToast("⚠️ 此帳號已被註冊，請換一個帳號名稱！", "error");
+        return;
+      }
+
+      tempCreateProfile = createDefaultProfile(user, pass, nick, email, weight);
+      document.getElementById('authOverlay').classList.add('hidden');
+      document.getElementById('charCreateOverlay').classList.remove('hidden');
+      gameScreen = 'create';
+      renderCreatePreview();
+    };
+
+    window.setCreateAttr = function(key, val) {
+      tempCreateProfile[key] = val;
+      if (key === 'weapon') {
+        ['dumbbell', 'kettlebell', 'rope'].forEach(w => {
+          const b = document.getElementById('wpBtn_' + w);
+          if (b) {
+            b.className = (w === val)
+              ? "p-2 rounded-xl bg-amber-500/20 border border-amber-400 text-xs font-bold text-amber-200"
+              : "p-2 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-slate-300";
+          }
+        });
+      }
+      renderCreatePreview();
+    };
+
+    function renderCreatePreview() {
+      const c = document.getElementById('previewCharCanvas');
+      if (!c) return;
+      const pctx = c.getContext('2d');
+      pctx.clearRect(0, 0, c.width, c.height);
+      drawMapleCharacter(pctx, 70, 115, 1.35, tempCreateProfile, 1, 0, false);
+    }
+
+    window.finishCharCreation = async function() {
+      await syncProfileToCloud(tempCreateProfile);
+      document.getElementById('charCreateOverlay').classList.add('hidden');
+      showToast(`🎉 歡迎勇者「${tempCreateProfile.nick}」加入聖光健身主城！`, "success");
+      enterTownWithProfile(tempCreateProfile);
+    };
+
+    function enterTownWithProfile(profile) {
+      currentPlayer = profile;
+      if (!currentPlayer.partyMembers || !currentPlayer.partyMembers.length) {
+        currentPlayer.partyMembers = [currentPlayer.nick];
+      }
+      gameScreen = 'town';
+      townPlayer.x = 0;
+      townPlayer.y = 70;
+      townPlayer.z = 0;
+
+      document.getElementById('authOverlay').classList.add('hidden');
+      document.getElementById('charCreateOverlay').classList.add('hidden');
+      document.getElementById('gameHud').classList.remove('hidden');
+      document.getElementById('bottomControls').classList.remove('hidden');
+      document.getElementById('townMiniGuide').classList.remove('hidden');
+      document.getElementById('battleTopBar').classList.add('hidden');
+
+      refreshHudUI();
+      pushPresenceNow(true);
+    }
+
+    window.logoutGame = function() {
+      currentPlayer = null;
+      gameScreen = 'auth';
+      document.getElementById('gameHud').classList.add('hidden');
+      document.getElementById('bottomControls').classList.add('hidden');
+      document.getElementById('authOverlay').classList.remove('hidden');
+      showToast("👋 已安全登出並同步雲端存檔", "info");
+    };
+
+    function refreshHudUI() {
+      if (!currentPlayer) return;
+      document.getElementById('hudNick').textContent = currentPlayer.nick;
+      document.getElementById('hudLevelBadge').textContent = 'Lv.' + currentPlayer.level;
+      document.getElementById('hudVipBadge').style.display = currentPlayer.vip ? 'inline-block' : 'none';
+      const needExp = currentPlayer.level * 100;
+      document.getElementById('hudExpText').textContent = `${currentPlayer.exp}/${needExp}`;
+      document.getElementById('hudGems').textContent = currentPlayer.gems;
+      document.getElementById('hudPartyCount').textContent = (currentPlayer.partyMembers || [1]).length;
+
+      const hpPct = gameScreen === 'battle'
+        ? Math.max(0, Math.min(100, (battleState.hp / battleState.maxHp) * 100))
+        : 100;
+      document.getElementById('hudHpBar').style.width = hpPct + '%';
+
+      const ac = document.getElementById('hudAvatarCanvas');
+      if (ac) {
+        const actx = ac.getContext('2d');
+        actx.clearRect(0, 0, 44, 44);
+        drawMapleCharacter(actx, 22, 39, 0.55, currentPlayer, 1, 0, false);
+      }
+    }
+
+    // ==================== 4. 主城線上位置同步 ====================
+    async function pushPresenceNow(force = false) {
+      if (!isCloudReady || !fbDb || !currentPlayer) return;
+      const now = Date.now();
+      if (!force && now - lastPresencePush < 650) return;
+      lastPresencePush = now;
+      try {
+        const ref = doc(fbDb, 'artifacts', PUBLIC_APP_ID, 'public', 'data', 'online_presence', currentPlayer.username);
+        await setDoc(ref, {
+          username: currentPlayer.username,
+          nick: currentPlayer.nick,
+          level: currentPlayer.level,
+          hairStyle: currentPlayer.hairStyle,
+          hairColor: currentPlayer.hairColor,
+          outfitColor: currentPlayer.outfitColor,
+          weapon: currentPlayer.weapon,
+          x: Math.round(townPlayer.x),
+          y: Math.round(townPlayer.y),
+          z: Math.round(townPlayer.z),
+          dir: townPlayer.dir,
+          screen: gameScreen,
+          updatedAt: now
+        });
+      } catch (e) {}
+    }
+
+    // ==================== 5. 2.5D Q版角色與NPC繪製引擎（含安全防護） ====================
+    function drawMapleCharacter(ctx, sx, sy, scale, profile, dir = 1, walkCycle = 0, isAttacking = false) {
+      if (!ctx || !profile) return;
+      ctx.save();
+      try {
+        ctx.translate(sx, sy);
+        // 腳底陰影
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.36)';
+        ctx.beginPath();
+        ctx.ellipse(0, 2 * scale, 16 * scale, 6 * scale, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        const bob = Math.abs(Math.sin(walkCycle)) * 3.5 * scale;
+        ctx.translate(0, -bob);
+        ctx.scale(dir * scale, scale);
+
+        // 雙腳擺動
+        const legSwing = Math.sin(walkCycle) * 5;
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath();
+        ctx.roundRect(-8 + legSwing, -10, 6, 10, 3);
+        ctx.roundRect(2 - legSwing, -10, 6, 10, 3);
+        ctx.fill();
+
+        // 運動服身體
+        ctx.fillStyle = profile.outfitColor || '#3b82f6';
+        ctx.beginPath();
+        ctx.roundRect(-11, -27, 22, 18, 6);
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+
+        // 胸前閃電徽章
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath();
+        ctx.moveTo(0, -23); ctx.lineTo(-3, -18); ctx.lineTo(1, -18); ctx.lineTo(-1, -13); ctx.lineTo(4, -19); ctx.lineTo(0, -19);
+        ctx.closePath();
+        ctx.fill();
+
+        // Q版大頭
+        ctx.fillStyle = '#fde68a';
+        ctx.beginPath();
+        ctx.arc(0, -40, 14, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#78350f';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // 萌系大眼睛
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.ellipse(4, -40, 2.2, 3.2, 0, 0, Math.PI * 2);
+        ctx.ellipse(10, -40, 2.2, 3.2, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(4.8, -41.2, 0.9, 0, Math.PI * 2);
+        ctx.arc(10.8, -41.2, 0.9, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 腮紅
+        ctx.fillStyle = 'rgba(244, 63, 94, 0.45)';
+        ctx.beginPath();
+        ctx.ellipse(2, -36, 2.5, 1.4, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 髮型繪製
+        ctx.fillStyle = profile.hairColor || '#fbbf24';
+        const hs = Number(profile.hairStyle) || 0;
+        ctx.beginPath();
+        if (hs === 0) {
+          // 刺蝟頭
+          ctx.arc(0, -43, 14.5, Math.PI, 0);
+          ctx.lineTo(14, -47); ctx.lineTo(8, -55); ctx.lineTo(2, -49); ctx.lineTo(-4, -57); ctx.lineTo(-10, -49); ctx.lineTo(-15, -45);
+        } else if (hs === 1) {
+          // 馬尾辮
+          ctx.arc(0, -43, 14.5, Math.PI * 0.9, Math.PI * 0.1);
+          ctx.moveTo(-13, -44); ctx.quadraticCurveTo(-24, -42, -20, -28); ctx.quadraticCurveTo(-13, -34, -12, -41);
+        } else if (hs === 2) {
+          // 運動頭帶
+          ctx.arc(0, -43, 14.5, Math.PI, 0);
+          ctx.fill();
+          ctx.fillStyle = '#ef4444';
+          ctx.fillRect(-14, -47, 28, 4.5);
+        } else {
+          // 雙丸子頭
+          ctx.arc(0, -43, 14.5, Math.PI, 0);
+          ctx.arc(-11, -53, 5.5, 0, Math.PI * 2);
+          ctx.arc(11, -53, 5.5, 0, Math.PI * 2);
+        }
+        ctx.fill();
+
+        // 手持健身武器
+        ctx.save();
+        ctx.translate(10, -20);
+        if (isAttacking) ctx.rotate(battleState.weaponAngle);
+        const wp = profile.weapon || 'dumbbell';
+        if (wp === 'kettlebell') {
+          ctx.fillStyle = '#475569';
+          ctx.beginPath();
+          ctx.arc(6, 2, 7, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(6, -5, 4, Math.PI, 0);
+          ctx.stroke();
+        } else if (wp === 'rope') {
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.quadraticCurveTo(16, -14, 18, 8);
+          ctx.stroke();
+        } else {
+          // 啞鈴
+          ctx.fillStyle = '#94a3b8';
+          ctx.fillRect(0, -2, 14, 4);
+          ctx.fillStyle = '#1e293b';
+          ctx.fillRect(-2, -6, 4, 12);
+          ctx.fillRect(12, -6, 4, 12);
+        }
+        ctx.restore();
+      } catch (err) {
+        // 萬一遇到任何繪製例外，退回畫一個亮眼 Q 版圓球角色保證不隱形
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.arc(0, -22, 16, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawTownNpc(ctx, sx, sy, npc, timeSec) {
+      ctx.save();
+      const floatY = Math.sin(timeSec * 3) * 3;
+      // 腳底光圈
+      ctx.strokeStyle = npc.color;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(sx, sy + 2, 22, 9, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // NPC 身體
+      drawMapleCharacter(ctx, sx, sy, 1.05, {
+        hairStyle: npc.id === 'nutritionist' ? 3 : 2,
+        hairColor: npc.color,
+        outfitColor: npc.color,
+        weapon: npc.id === 'blacksmith' ? 'kettlebell' : 'dumbbell'
+      }, 1, 0, false);
+
+      // 頭頂角色名牌與驚嘆號
+      ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+      const label = `${npc.icon} ${npc.name}`;
+      const tw = ctx.measureText(label).width + 16;
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+      ctx.beginPath();
+      ctx.roundRect(sx - tw / 2, sy - 86 + floatY, tw, 22, 11);
+      ctx.fill();
+      ctx.strokeStyle = npc.color;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'center';
+      ctx.fillText(label, sx, sy - 71 + floatY);
+      ctx.restore();
+    }
+
+    // 等角投影座標轉換
+    function isoToScreen(ix, iy, cx, cy) {
+      return {
+        x: cx + (ix - iy) * 0.88,
+        y: cy + (ix + iy) * 0.44
+      };
+    }
+
+    function screenToIso(sx, sy, cx, cy) {
+      const dx = (sx - cx) / 0.88;
+      const dy = (sy - cy) / 0.44;
+      return {
+        x: (dx + dy) * 0.5,
+        y: (dy - dx) * 0.5
+      };
+    }
+
+    // ==================== 6. 主城互動與 NPC 功能 ====================
+    window.interactNpc = function(npcId) {
+      const modal = document.getElementById('npcModal');
+      const title = document.getElementById('npcModalTitle');
+      const sub = document.getElementById('npcModalSub');
+      const icon = document.getElementById('npcModalIcon');
+      const body = document.getElementById('npcModalBody');
+
+      if (npcId === 'trainer') {
+        icon.textContent = '⚔️';
+        title.textContent = '訓練領導員 • 熱量討伐副本';
+        sub.textContent = '選擇要挑戰的熱量關卡（支援組隊加成）';
+        body.innerHTML = `
+          <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-emerald-500/40 flex items-center justify-between">
+            <div>
+              <div class="font-black text-emerald-300 text-sm">🧋 初級：糖分沼澤 (Lv.1+)</div>
+              <div class="text-xs text-slate-400">主要怪物：珍奶史萊姆、炸薯條怪</div>
+            </div>
+            <button onclick="startBattleStage('糖分沼澤', 1)" class="maple-btn px-4 py-2 rounded-xl text-xs">出戰！</button>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-amber-500/40 flex items-center justify-between">
+            <div>
+              <div class="font-black text-amber-300 text-sm">🍔 中級：速食堡壘 (Lv.3+)</div>
+              <div class="text-xs text-slate-400">出現雙層起司巨無霸，掉落雙倍能量石</div>
+            </div>
+            <button onclick="startBattleStage('速食堡壘', 2)" class="maple-btn px-4 py-2 rounded-xl text-xs">出戰！</button>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-rose-500/50 flex items-center justify-between">
+            <div>
+              <div class="font-black text-rose-300 text-sm">🎂 菁英：鮮奶油魔王殿 (Lv.5+)</div>
+              <div class="text-xs text-slate-400">討伐甜食帝國領主，燃燒 2400 大卡！</div>
+            </div>
+            <button onclick="startBattleStage('鮮奶油魔王殿', 3)" class="maple-btn-purple px-4 py-2 rounded-xl text-xs">挑戰 BOSS</button>
+          </div>
+        `;
+      } else if (npcId === 'blacksmith') {
+        icon.textContent = '🔨';
+        title.textContent = '裝備鍛造師 • 肌肉器械強化';
+        sub.textContent = `目前武器強化等級：+${currentPlayer.equipLevel} (攻擊力 +${currentPlayer.equipLevel * 15}%)`;
+        const cost = currentPlayer.equipLevel * 30;
+        body.innerHTML = `
+          <div class="p-4 rounded-2xl bg-slate-900/90 border border-sky-500/40 text-center space-y-2">
+            <div class="text-3xl">🏋️‍♂️✨</div>
+            <div class="font-black text-white">消耗 <span class="text-sky-300">${cost} 能量石</span> 進行器械淬鍊</div>
+            <div class="text-xs text-slate-400">100% 成功提升全武器基礎傷害與揮擊範圍！</div>
+            <button onclick="upgradeEquipForge(${cost})" class="maple-btn-blue w-full py-2.5 rounded-xl text-sm mt-2">
+              🔨 立即強化 (+${currentPlayer.equipLevel} ➔ +${currentPlayer.equipLevel + 1})
+            </button>
+          </div>
+        `;
+      } else if (npcId === 'nutritionist') {
+        icon.textContent = '🥤';
+        title.textContent = '營養補給師 • 高蛋白補給站';
+        sub.textContent = '完成每日飲水與燃脂打卡領取能量石';
+        body.innerHTML = `
+          <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-emerald-500/40 flex items-center justify-between">
+            <div>
+              <div class="font-black text-emerald-300 text-sm">💧 每日喝水 2000cc 打卡</div>
+              <div class="text-xs text-slate-400">獎勵：+50 💎 能量石</div>
+            </div>
+            <button onclick="claimDailyReward(50, '喝水打卡')" class="maple-btn px-3.5 py-2 rounded-xl text-xs">領取</button>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-amber-500/40 flex items-center justify-between">
+            <div>
+              <div class="font-black text-amber-300 text-sm">🔥 累計燃燒熱量里程碑</div>
+              <div class="text-xs text-slate-400">目前累計：${currentPlayer.totalKcal} kcal</div>
+            </div>
+            <button onclick="claimDailyReward(80, '燃脂補給')" class="maple-btn-blue px-3.5 py-2 rounded-xl text-xs">補給 +80石</button>
+          </div>
+        `;
+      }
+      modal.classList.remove('hidden');
+    };
+
+    window.upgradeEquipForge = async function(cost) {
+      if (currentPlayer.gems < cost) {
+        showToast(`❌ 能量石不足！需要 ${cost} 石（可去打怪或找營養師領取）`, "error");
+        return;
+      }
+      currentPlayer.gems -= cost;
+      currentPlayer.equipLevel += 1;
+      await syncProfileToCloud(currentPlayer);
+      refreshHudUI();
+      showToast(`✨ 鍛造成功！武器強化提升至 +${currentPlayer.equipLevel}！`, "success");
+      interactNpc('blacksmith');
+    };
+
+    window.claimDailyReward = async function(gems, label) {
+      currentPlayer.gems += gems;
+      await syncProfileToCloud(currentPlayer);
+      refreshHudUI();
+      showToast(`🥤 完成「${label}」，獲得 +${gems} 能量石！`, "success");
+    };
+
+    window.triggerNearbyNpc = function() {
+      let nearest = null, minDist = 85;
+      TOWN_NPCS.forEach(npc => {
+        const d = Math.hypot(townPlayer.x - npc.x, townPlayer.y - npc.y);
+        if (d < minDist) { minDist = d; nearest = npc; }
+      });
+      if (nearest) interactNpc(nearest.id);
+    };
+
+    // ==================== 7. 功能視窗（背包、組隊、圖鑑、設定、GM） ====================
+    window.openModal = function(id) {
+      if (id === 'equipModal') renderEquipModal();
+      if (id === 'partyModal') renderPartyModal();
+      if (id === 'codexModal') renderCodexModal();
+      if (id === 'settingsModal') renderSettingsModal();
+      document.getElementById(id).classList.remove('hidden');
+    };
+
+    window.closeModal = function(id) {
+      document.getElementById(id).classList.add('hidden');
+    };
+
+    function renderEquipModal() {
+      const body = document.getElementById('equipModalBody');
+      body.innerHTML = EQUIP_CATALOG.map(eq => {
+        const isEquipped = currentPlayer.equip && currentPlayer.equip[eq.slot] === eq.id;
+        return `
+          <div class="p-3 rounded-2xl bg-slate-900/90 border ${isEquipped ? 'border-amber-400' : 'border-slate-700'} flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-slate-800 flex items-center justify-center text-xl">${eq.icon}</div>
+              <div>
+                <div class="font-bold text-sm text-white">${eq.name} <span class="text-[10px] px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300">${eq.rarity}</span></div>
+                <div class="text-xs text-slate-400">攻擊 +${eq.atk} | 移速 ${eq.spd >= 0 ? '+' + eq.spd : eq.spd}</div>
+              </div>
+            </div>
+            <button onclick="equipItem('${eq.slot}','${eq.id}')" class="px-3 py-1.5 rounded-xl text-xs font-black ${isEquipped ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'maple-btn'}">
+              ${isEquipped ? '✅ 裝備中' : '換上'}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.equipItem = async function(slot, itemId) {
+      if (!currentPlayer.equip) currentPlayer.equip = {};
+      currentPlayer.equip[slot] = itemId;
+      if (slot === 'weapon') {
+        currentPlayer.weapon = itemId.replace('wp_', '');
+      }
+      await syncProfileToCloud(currentPlayer);
+      refreshHudUI();
+      renderEquipModal();
+      showToast("⚔️ 已更換健身裝備！", "success");
+    };
+
+    function renderPartyModal() {
+      const body = document.getElementById('partyModalBody');
+      const members = currentPlayer.partyMembers || [currentPlayer.nick];
+      const onlineList = Object.values(remotePlayersMap).filter(p => p.username !== currentPlayer.username);
+
+      let html = `
+        <div class="p-3.5 rounded-2xl bg-indigo-950/50 border border-indigo-500/40">
+          <div class="font-black text-xs text-indigo-300 mb-2">目前隊伍成員 (${members.length}/4) • 經驗加成 +${(members.length - 1) * 20}%</div>
+          <div class="flex flex-wrap gap-1.5">
+            ${members.map(m => `<span class="px-2.5 py-1 rounded-full bg-indigo-600/40 border border-indigo-400/50 text-xs font-bold text-white">🛡️ ${m}</span>`).join('')}
+          </div>
+        </div>
+        <div class="font-bold text-xs text-slate-300 pt-1">🌐 全服即時在線玩家（可直接邀請入隊）：</div>
+      `;
+
+      if (onlineList.length === 0) {
+        html += `<div class="p-4 rounded-2xl bg-slate-900/80 text-center text-xs text-slate-400">目前主城只有你在線，快把網址發給朋友一起登入吧！</div>`;
+      } else {
+        html += onlineList.map(p => {
+          const inParty = members.includes(p.nick);
+          return `
+            <div class="p-3 rounded-2xl bg-slate-900/90 border border-slate-700 flex items-center justify-between">
+              <div>
+                <div class="font-bold text-sm text-white">${p.nick} <span class="text-xs text-amber-400">Lv.${p.level || 1}</span></div>
+                <div class="text-[11px] text-emerald-400">● 位於${p.screen === 'battle' ? '副本激戰中' : '聖光健身主城'}</div>
+              </div>
+              <button onclick="invitePlayerToParty('${p.nick}')" class="px-3 py-1.5 rounded-xl text-xs font-black ${inParty ? 'bg-slate-800 text-slate-400' : 'maple-btn-blue'}">
+                ${inParty ? '已在隊伍' : '➕ 邀請組隊'}
+              </button>
+            </div>
+          `;
+        }).join('');
+      }
+      body.innerHTML = html;
+    }
+
+    window.invitePlayerToParty = async function(nick) {
+      if (!currentPlayer.partyMembers) currentPlayer.partyMembers = [currentPlayer.nick];
+      if (!currentPlayer.partyMembers.includes(nick) && currentPlayer.partyMembers.length < 4) {
+        currentPlayer.partyMembers.push(nick);
+        await syncProfileToCloud(currentPlayer);
+        refreshHudUI();
+        renderPartyModal();
+        showToast(`🤝 已將「${nick}」加入你的燃脂小隊！`, "success");
+      }
+    };
+
+    function renderCodexModal() {
+      const body = document.getElementById('codexModalBody');
+      body.innerHTML = MONSTER_CODEX.map(m => `
+        <div class="p-3 rounded-2xl bg-slate-900/90 border border-slate-700 flex items-start gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-slate-800 flex items-center justify-center text-2xl shrink-0">${m.icon}</div>
+          <div>
+            <div class="font-black text-sm text-white">${m.name}</div>
+            <div class="text-[11px] text-rose-400 font-bold">熱量：${m.kcal} kcal | 經驗：+${m.exp}</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">${m.desc}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderSettingsModal() {
+      const body = document.getElementById('settingsModalBody');
+      body.innerHTML = `
+        <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-700 space-y-1.5 text-xs">
+          <div>帳號：<b class="text-amber-300">${currentPlayer.username}</b></div>
+          <div>暱稱：<b class="text-white">${currentPlayer.nick}</b></div>
+          <div>累計燃燒熱量：<b class="text-emerald-400">${currentPlayer.totalKcal} kcal</b></div>
+        </div>
+        <div class="text-xs font-bold text-slate-300">免費更換運動服配色：</div>
+        <div class="flex gap-2">
+          ${['#ef4444','#3b82f6','#10b981','#a855f7','#f59e0b'].map(col => `
+            <button onclick="changeOutfitColor('${col}')" class="w-8 h-8 rounded-xl border-2 border-white" style="background:${col}"></button>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    window.changeOutfitColor = async function(col) {
+      currentPlayer.outfitColor = col;
+      await syncProfileToCloud(currentPlayer);
+      refreshHudUI();
+      pushPresenceNow(true);
+      showToast("👕 運動服配色已更新並同步全服！", "success");
+    };
+
+    // GM 後台與發佈分享
+    window.openGmAuthModal = function() {
+      document.getElementById('gmAuthModal').classList.remove('hidden');
+    };
+
+    window.verifyGmPass = function() {
+      const val = document.getElementById('gmPassInput').value.trim();
+      if (val === 'GM999') {
+        closeModal('gmAuthModal');
+        document.getElementById('gmNoticeInput').value = serverConfig.notice;
+        document.getElementById('gmExpMultInput').value = serverConfig.expMult;
+        document.getElementById('gmHpMultInput').value = serverConfig.hpMult;
+        document.getElementById('gmMaintToggle').checked = !!serverConfig.maintenance;
+        document.getElementById('gmPanelModal').classList.remove('hidden');
+      } else {
+        showToast("❌ GM 通行碼錯誤！", "error");
+      }
+    };
+
+    window.saveGmConfig = async function() {
+      serverConfig.notice = document.getElementById('gmNoticeInput').value.trim() || serverConfig.notice;
+      serverConfig.expMult = Number(document.getElementById('gmExpMultInput').value) || 1;
+      serverConfig.hpMult = Number(document.getElementById('gmHpMultInput').value) || 1;
+      serverConfig.maintenance = document.getElementById('gmMaintToggle').checked;
+
+      document.getElementById('globalNoticeText').textContent = "📢 " + serverConfig.notice;
+      if (isCloudReady && fbDb) {
+        try {
+          const ref = doc(fbDb, 'artifacts', PUBLIC_APP_ID, 'public', 'data', 'server_config', 'global');
+          await setDoc(ref, serverConfig, { merge: true });
+        } catch (e) {}
+      }
+      showToast("👑 全服 GM 設定已即時廣播同步！", "success");
+    };
+
+    window.gmGiftSelf = async function() {
+      if (!currentPlayer) {
+        showToast("⚠️ 請先登入角色再發送測試鑽石！", "error");
+        return;
+      }
+      currentPlayer.gems += 500;
+      await syncProfileToCloud(currentPlayer);
+      refreshHudUI();
+      showToast("💎 GM 已發送 500 顆能量石到你的帳號！", "success");
+    };
+
+    window.openPublishModal = function() {
+      document.getElementById('publishModal').classList.remove('hidden');
+    };
+
+    window.copyShareUrl = function() {
+      const inp = document.getElementById('shareUrlInput');
+      inp.select();
+      document.execCommand('copy');
+      showToast("📋 已複製公開遊戲網址，快貼給朋友吧！", "success");
+    };
+
+    window.downloadStandaloneHtml = function() {
+      try {
+        const htmlContent = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'index.html';
+        a.click();
+        showToast("⬇️ 已下載最新 index.html！請上傳覆蓋到 GitHub！", "success");
+      } catch (e) {
+        showToast("❌ 下載失敗，請手動複製右側程式碼儲存為 index.html", "error");
+      }
+    };
+
+    // ==================== 8. 割草動作戰鬥系統 ====================
+    window.startBattleStage = function(stageName, diff) {
+      closeModal('npcModal');
+      gameScreen = 'battle';
+      document.getElementById('townMiniGuide').classList.add('hidden');
+      document.getElementById('battleTopBar').classList.remove('hidden');
+
+      battleState.stageName = stageName;
+      battleState.difficulty = diff;
+      battleState.maxHp = 100 + currentPlayer.level * 20;
+      battleState.hp = battleState.maxHp;
+      battleState.x = 0;
+      battleState.y = 0;
+      battleState.timer = 60;
+      battleState.wave = 1;
+      battleState.kills = 0;
+      battleState.kcalBurned = 0;
+      battleState.expGained = 0;
+      battleState.gemsGained = 0;
+      battleState.enemies = [];
+      battleState.gems = [];
+      battleState.damageTexts = [];
+      battleState.passives = { dmgMult: 1, spdMult: 1, areaMult: 1, regen: 0 };
+
+      refreshHudUI();
+      pushPresenceNow(true);
+      spawnEnemyWave(8 + diff * 3);
+      showToast(`⚔️ 進入「${stageName}」！自動揮舞武器擊退熱量怪物！`, "info");
+    };
+
+    function spawnEnemyWave(count) {
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+        const dist = 260 + Math.random() * 140;
+        let poolIdx = 0;
+        if (battleState.difficulty === 2) poolIdx = Math.random() < 0.4 ? 2 : (Math.random() < 0.5 ? 1 : 0);
+        if (battleState.difficulty === 3) poolIdx = (i === 0 && battleState.wave >= 2) ? 3 : Math.floor(Math.random() * 3);
+        const tpl = MONSTER_CODEX[poolIdx];
+        const maxHp = Math.round(tpl.hp * (1 + (battleState.difficulty - 1) * 0.45) * serverConfig.hpMult);
+        battleState.enemies.push({
+          ...tpl,
+          x: battleState.x + Math.cos(angle) * dist,
+          y: battleState.y + Math.sin(angle) * dist,
+          hp: maxHp,
+          maxHp,
+          hitFlash: 0
+        });
+      }
+    }
+
+    function updateBattle(dt) {
+      battleState.timer -= dt;
+      if (battleState.timer <= 0) {
+        finishBattle(true);
+        return;
+      }
+
+      document.getElementById('battleStageName').textContent = `🔥 ${battleState.stageName} - 第 ${battleState.wave} 波`;
+      document.getElementById('battleTimerText').textContent = `剩餘 ${Math.ceil(battleState.timer)}s`;
+      document.getElementById('battleWaveBar').style.width = `${((60 - battleState.timer) / 60) * 100}%`;
+
+      // 玩家移動
+      let vx = 0, vy = 0;
+      if (keysPressed['KeyW'] || keysPressed['ArrowUp']) vy -= 1;
+      if (keysPressed['KeyS'] || keysPressed['ArrowDown']) vy += 1;
+      if (keysPressed['KeyA'] || keysPressed['ArrowLeft']) vx -= 1;
+      if (keysPressed['KeyD'] || keysPressed['ArrowRight']) vx += 1;
+
+      if (vx !== 0 || vy !== 0) {
+        const len = Math.hypot(vx, vy);
+        const spd = (3.4 + currentPlayer.level * 0.08) * battleState.passives.spdMult;
+        battleState.x += (vx / len) * spd;
+        battleState.y += (vy / len) * spd;
+        if (vx !== 0) battleState.dir = vx > 0 ? 1 : -1;
+        battleState.walkCycle += dt * 12;
+      }
+
+      // 限制戰鬥競技場範圍
+      battleState.x = Math.max(-420, Math.min(420, battleState.x));
+      battleState.y = Math.max(-320, Math.min(320, battleState.y));
+
+      // 自動揮擊範圍攻擊
+      battleState.attackCooldown -= dt;
+      battleState.weaponAngle += dt * 14;
+      if (battleState.attackCooldown <= 0) {
+        battleState.attackCooldown = 0.55;
+        const partyBonus = 1 + ((currentPlayer.partyMembers?.length || 1) - 1) * 0.2;
+        const baseAtk = (22 + currentPlayer.level * 6 + currentPlayer.equipLevel * 8) * battleState.passives.dmgMult * partyBonus;
+        const hitRadius = 92 * battleState.passives.areaMult;
+
+        battleState.enemies.forEach(en => {
+          if (Math.hypot(en.x - battleState.x, en.y - battleState.y) <= hitRadius) {
+            const dmg = Math.round(baseAtk * (0.9 + Math.random() * 0.25));
+            en.hp -= dmg;
+            en.hitFlash = 0.12;
+            battleState.damageTexts.push({ x: en.x, y: en.y - 25, text: `-${dmg}`, life: 0.7, color: '#fde047' });
+          }
+        });
+      }
+
+      // 怪物追蹤與死亡掉落
+      for (let i = battleState.enemies.length - 1; i >= 0; i--) {
+        const en = battleState.enemies[i];
+        if (en.hitFlash > 0) en.hitFlash -= dt;
+        if (en.hp <= 0) {
+          battleState.kills++;
+          battleState.kcalBurned += en.kcal;
+          battleState.gems.push({ x: en.x, y: en.y, exp: en.exp, gem: Math.random() < 0.35 ? 3 : 0 });
+          battleState.enemies.splice(i, 1);
+          continue;
+        }
+        const dx = battleState.x - en.x;
+        const dy = battleState.y - en.y;
+        const d = Math.hypot(dx, dy) || 1;
+        en.x += (dx / d) * en.spd;
+        en.y += (dy / d) * en.spd;
+
+        if (d < 26) {
+          battleState.hp -= 12 * dt;
+          refreshHudUI();
+          if (battleState.hp <= 0) {
+            finishBattle(false);
+            return;
+          }
+        }
+      }
+
+      if (battleState.enemies.length === 0) {
+        battleState.wave++;
+        spawnEnemyWave(10 + battleState.wave * 2);
+      }
+
+      // 磁吸經驗與能量石
+      for (let i = battleState.gems.length - 1; i >= 0; i--) {
+        const g = battleState.gems[i];
+        const dx = battleState.x - g.x;
+        const dy = battleState.y - g.y;
+        const d = Math.hypot(dx, dy) || 1;
+        if (d < 120) {
+          g.x += (dx / d) * 6.5;
+          g.y += (dy / d) * 6.5;
+        }
+        if (d < 24) {
+          const gainExp = Math.round(g.exp * serverConfig.expMult);
+          battleState.expGained += gainExp;
+          battleState.gemsGained += g.gem;
+          currentPlayer.exp += gainExp;
+          currentPlayer.gems += g.gem;
+          const need = currentPlayer.level * 100;
+          if (currentPlayer.exp >= need) {
+            currentPlayer.exp -= need;
+            currentPlayer.level++;
+            showToast(`🎉 升級至 Lv.${currentPlayer.level}！全能力提升！`, "success");
+          }
+          refreshHudUI();
+          battleState.gems.splice(i, 1);
+        }
+      }
+
+      for (let i = battleState.damageTexts.length - 1; i >= 0; i--) {
+        const t = battleState.damageTexts[i];
+        t.y -= 28 * dt;
+        t.life -= dt;
+        if (t.life <= 0) battleState.damageTexts.splice(i, 1);
+      }
+    }
+
+    window.retreatToTown = function() {
+      finishBattle(true);
+    };
+
+    async function finishBattle(victory) {
+      gameScreen = 'town';
+      currentPlayer.totalKcal += battleState.kcalBurned;
+      await syncProfileToCloud(currentPlayer);
+
+      document.getElementById('battleTopBar').classList.add('hidden');
+      document.getElementById('townMiniGuide').classList.remove('hidden');
+      refreshHudUI();
+      pushPresenceNow(true);
+
+      document.getElementById('resultBadge').textContent = victory ? '🏆' : '💪';
+      document.getElementById('resultTitle').textContent = victory ? '熱量討伐大成功！' : '力竭回城休整！';
+      document.getElementById('resultSub').textContent = `副本：${battleState.stageName}`;
+      document.getElementById('resultStats').innerHTML = `
+        <div class="flex justify-between"><span>👾 擊敗熱量怪物：</span><b class="text-white">${battleState.kills} 隻</b></div>
+        <div class="flex justify-between"><span>🔥 本場燃燒卡路里：</span><b class="text-rose-400">${battleState.kcalBurned} kcal</b></div>
+        <div class="flex justify-between"><span>⚡ 獲得健身經驗：</span><b class="text-amber-300">+${battleState.expGained} EXP</b></div>
+        <div class="flex justify-between"><span>💎 掉落能量石：</span><b class="text-sky-300">+${battleState.gemsGained} 石</b></div>
+      `;
+      document.getElementById('battleResultModal').classList.remove('hidden');
+    }
+
+    window.closeBattleResult = function() {
+      document.getElementById('battleResultModal').classList.add('hidden');
+    };
+
+    // ==================== 9. 主畫布渲染與輸入監聽 ====================
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    window.addEventListener('keydown', (e) => {
+      keysPressed[e.code] = true;
+      if (e.code === 'Space') triggerPlayerJump();
+      if (e.code === 'KeyE' && gameScreen === 'town') triggerNearbyNpc();
+      if (e.code === 'KeyP' && currentPlayer) openModal('partyModal');
+    });
+    window.addEventListener('keyup', (e) => { keysPressed[e.code] = false; });
+
+    window.triggerPlayerJump = function() {
+      if (gameScreen === 'town' && townPlayer.z === 0) {
+        townPlayer.vz = 7.2;
+      }
+    };
+
+    // 點擊或觸控主城地面移動 / 點擊 NPC 直接對話
+    canvas.addEventListener('pointerdown', (e) => {
+      if (gameScreen !== 'town' || !currentPlayer) return;
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2 + 25;
+
+      // 檢查是否直接點到 NPC
+      for (const npc of TOWN_NPCS) {
+        const sp = isoToScreen(npc.x, npc.y, cx, cy);
+        if (Math.hypot(e.clientX - sp.x, e.clientY - (sp.y - 25)) < 42) {
+          interactNpc(npc.id);
+          return;
+        }
+      }
+
+      const iso = screenToIso(e.clientX, e.clientY, cx, cy);
+      pointerTarget = {
+        x: Math.max(-185, Math.min(185, iso.x)),
+        y: Math.max(-185, Math.min(185, iso.y))
+      };
+    });
+
+    function updateTown(dt) {
+      let vx = 0, vy = 0;
+      if (keysPressed['KeyW'] || keysPressed['ArrowUp']) { vx -= 1; vy -= 1; }
+      if (keysPressed['KeyS'] || keysPressed['ArrowDown']) { vx += 1; vy += 1; }
+      if (keysPressed['KeyA'] || keysPressed['ArrowLeft']) { vx -= 1; vy += 1; }
+      if (keysPressed['KeyD'] || keysPressed['ArrowRight']) { vx += 1; vy -= 1; }
+
+      if (vx !== 0 || vy !== 0) {
+        pointerTarget = null;
+        const len = Math.hypot(vx, vy);
+        townPlayer.x += (vx / len) * 3.1;
+        townPlayer.y += (vy / len) * 3.1;
+        const sxDelta = vx - vy;
+        if (sxDelta !== 0) townPlayer.dir = sxDelta > 0 ? 1 : -1;
+        townPlayer.walkCycle += dt * 11;
+      } else if (pointerTarget) {
+        const dx = pointerTarget.x - townPlayer.x;
+        const dy = pointerTarget.y - townPlayer.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist > 4) {
+          townPlayer.x += (dx / dist) * 3.1;
+          townPlayer.y += (dy / dist) * 3.1;
+          const sxDelta = dx - dy;
+          if (Math.abs(sxDelta) > 0.2) townPlayer.dir = sxDelta > 0 ? 1 : -1;
+          townPlayer.walkCycle += dt * 11;
+        } else {
+          pointerTarget = null;
+        }
+      }
+
+      townPlayer.x = Math.max(-185, Math.min(185, townPlayer.x));
+      townPlayer.y = Math.max(-185, Math.min(185, townPlayer.y));
+
+      // 跳躍物理
+      if (townPlayer.z > 0 || townPlayer.vz !== 0) {
+        townPlayer.z += townPlayer.vz;
+        townPlayer.vz -= 0.42;
+        if (townPlayer.z <= 0) {
+          townPlayer.z = 0;
+          townPlayer.vz = 0;
+        }
+      }
+
+      // 靠近 NPC 顯示手機對話鈕
+      const nearNpc = TOWN_NPCS.some(n => Math.hypot(townPlayer.x - n.x, townPlayer.y - n.y) < 85);
+      const mobBtn = document.getElementById('mobileInteractBtn');
+      if (mobBtn) mobBtn.classList.toggle('hidden', !nearNpc);
+
+      pushPresenceNow(false);
+    }
+
+    function renderTownScene(timeSec) {
+      const w = canvas.width, h = canvas.height;
+      const cx = w / 2, cy = h / 2 + 25;
+
+      // 背景漸層星空
+      const bg = ctx.createLinearGradient(0, 0, 0, h);
+      bg.addColorStop(0, '#070b14');
+      bg.addColorStop(1, '#111827');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      // 繪製 2.5D 聖光健身浮空主城平台
+      const size = 215;
+      const pTop = isoToScreen(-size, -size, cx, cy);
+      const pRight = isoToScreen(size, -size, cx, cy);
+      const pBottom = isoToScreen(size, size, cx, cy);
+      const pLeft = isoToScreen(-size, size, cx, cy);
+
+      // 平台厚度側面
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.moveTo(pLeft.x, pLeft.y);
+      ctx.lineTo(pBottom.x, pBottom.y);
+      ctx.lineTo(pBottom.x, pBottom.y + 34);
+      ctx.lineTo(pLeft.x, pLeft.y + 34);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.moveTo(pBottom.x, pBottom.y);
+      ctx.lineTo(pRight.x, pRight.y);
+      ctx.lineTo(pRight.x, pRight.y + 34);
+      ctx.lineTo(pBottom.x, pBottom.y + 34);
+      ctx.closePath();
+      ctx.fill();
+
+      // 平台頂面地磚
+      const floorGrad = ctx.createLinearGradient(pTop.x, pTop.y, pBottom.x, pBottom.y);
+      floorGrad.addColorStop(0, '#334155');
+      floorGrad.addColorStop(1, '#1e293b');
+      ctx.fillStyle = floorGrad;
+      ctx.beginPath();
+      ctx.moveTo(pTop.x, pTop.y);
+      ctx.lineTo(pRight.x, pRight.y);
+      ctx.lineTo(pBottom.x, pBottom.y);
+      ctx.lineTo(pLeft.x, pLeft.y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // 廣場十字跑道線條與訓練地墊
+      ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+      ctx.lineWidth = 2;
+      const mid1 = isoToScreen(0, -size, cx, cy);
+      const mid2 = isoToScreen(0, size, cx, cy);
+      const mid3 = isoToScreen(-size, 0, cx, cy);
+      const mid4 = isoToScreen(size, 0, cx, cy);
+      ctx.beginPath();
+      ctx.moveTo(mid1.x, mid1.y); ctx.lineTo(mid2.x, mid2.y);
+      ctx.moveTo(mid3.x, mid3.y); ctx.lineTo(mid4.x, mid4.y);
+      ctx.stroke();
+
+      // 左右雙色瑜珈訓練墊
+      [
+        { x: -95, y: 20, col: 'rgba(245, 158, 11, 0.22)' },
+        { x: 95, y: 20, col: 'rgba(16, 185, 129, 0.22)' }
+      ].forEach(pad => {
+        const a = isoToScreen(pad.x - 36, pad.y - 36, cx, cy);
+        const b = isoToScreen(pad.x + 36, pad.y - 36, cx, cy);
+        const c = isoToScreen(pad.x + 36, pad.y + 36, cx, cy);
+        const d = isoToScreen(pad.x - 36, pad.y + 36, cx, cy);
+        ctx.fillStyle = pad.col;
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.lineTo(c.x, c.y); ctx.lineTo(d.x, d.y);
+        ctx.closePath();
+        ctx.fill();
+      });
+
+      // 點擊地面目的地光圈
+      if (pointerTarget) {
+        const pt = isoToScreen(pointerTarget.x, pointerTarget.y, cx, cy);
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(pt.x, pt.y, 14, 7, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // 彙整所有實體並依 Y 軸深度排序（NPC + 線上其他玩家 + 主角）
+      const renderQueue = [];
+
+      TOWN_NPCS.forEach(npc => {
+        const sp = isoToScreen(npc.x, npc.y, cx, cy);
+        renderQueue.push({ depth: sp.y, type: 'npc', sp, npc });
+      });
+
+      // 繪製全服其他線上玩家
+      if (currentPlayer) {
+        Object.values(remotePlayersMap).forEach(rp => {
+          if (rp.username === currentPlayer.username) return;
+          const sp = isoToScreen(rp.x || 0, rp.y || 0, cx, cy);
+          renderQueue.push({ depth: sp.y, type: 'remote', sp, rp });
+        });
+
+        const mySp = isoToScreen(townPlayer.x, townPlayer.y, cx, cy);
+        renderQueue.push({ depth: mySp.y, type: 'self', sp: mySp });
+      }
+
+      renderQueue.sort((a, b) => a.depth - b.depth);
+
+      renderQueue.forEach(item => {
+        if (item.type === 'npc') {
+          drawTownNpc(ctx, item.sp.x, item.sp.y, item.npc, timeSec);
+        } else if (item.type === 'remote') {
+          const rp = item.rp;
+          drawMapleCharacter(ctx, item.sp.x, item.sp.y - (rp.z || 0), 1.0, rp, rp.dir || 1, 0, false);
+          drawNameplate(ctx, item.sp.x, item.sp.y - 68 - (rp.z || 0), `${rp.nick} Lv.${rp.level || 1}`, '#38bdf8');
+        } else if (item.type === 'self') {
+          drawMapleCharacter(ctx, item.sp.x, item.sp.y - townPlayer.z, 1.08, currentPlayer, townPlayer.dir, townPlayer.walkCycle, false);
+          drawNameplate(ctx, item.sp.x, item.sp.y - 72 - townPlayer.z, `${currentPlayer.nick} (Lv.${currentPlayer.level})`, '#fde047');
+        }
+      });
+    }
+
+    function drawNameplate(ctx, x, y, text, borderColor) {
+      ctx.save();
+      ctx.font = 'bold 11px "Noto Sans TC", sans-serif';
+      const w = ctx.measureText(text).width + 14;
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+      ctx.beginPath();
+      ctx.roundRect(x - w / 2, y - 14, w, 19, 9);
+      ctx.fill();
+      ctx.strokeStyle = borderColor;
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'center';
+      ctx.fillText(text, x, y - 1);
+      ctx.restore();
+    }
+
+    function renderBattleScene(timeSec) {
+      const w = canvas.width, h = canvas.height;
+      const cx = w / 2 - battleState.x;
+      const cy = h / 2 - battleState.y;
+
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, w, h);
+
+      // 副本網格地板
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.12)';
+      ctx.lineWidth = 1;
+      for (let gx = -440; gx <= 440; gx += 40) {
+        ctx.beginPath(); ctx.moveTo(cx + gx, cy - 340); ctx.lineTo(cx + gx, cy + 340); ctx.stroke();
+      }
+      for (let gy = -340; gy <= 340; gy += 40) {
+        ctx.beginPath(); ctx.moveTo(cx - 440, cy + gy); ctx.lineTo(cx + 440, cy + gy); ctx.stroke();
+      }
+
+      // 競技場邊界框
+      ctx.strokeStyle = '#f43f5e';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(cx - 440, cy - 340, 880, 680);
+
+      // 掉落經驗與能量石
+      battleState.gems.forEach(g => {
+        ctx.fillStyle = g.gem > 0 ? '#38bdf8' : '#34d399';
+        ctx.beginPath();
+        ctx.arc(cx + g.x, cy + g.y, 6, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // 武器揮擊光環
+      const px = cx + battleState.x;
+      const py = cy + battleState.y;
+      ctx.strokeStyle = 'rgba(250, 204, 21, 0.28)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(px, py - 15, 92 * battleState.passives.areaMult, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // 繪製熱量怪物
+      battleState.enemies.forEach(en => {
+        const ex = cx + en.x;
+        const ey = cy + en.y;
+        ctx.fillStyle = en.hitFlash > 0 ? '#ffffff' : en.color;
+        ctx.beginPath();
+        ctx.arc(ex, ey - 16, en.id === 'cake' ? 28 : 18, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.font = en.id === 'cake' ? '28px sans-serif' : '20px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(en.icon, ex, ey - 8);
+
+        // 怪物血條
+        const bw = 34;
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(ex - bw / 2, ey - 42, bw, 5);
+        ctx.fillStyle = '#f43f5e';
+        ctx.fillRect(ex - bw / 2, ey - 42, bw * Math.max(0, en.hp / en.maxHp), 5);
+      });
+
+      // 繪製主角
+      drawMapleCharacter(ctx, px, py, 1.08, currentPlayer, battleState.dir, battleState.walkCycle, true);
+
+      // 傷害跳字
+      battleState.damageTexts.forEach(t => {
+        ctx.font = '900 15px "Noto Sans TC", sans-serif';
+        ctx.fillStyle = t.color;
+        ctx.textAlign = 'center';
+        ctx.fillText(t.text, cx + t.x, cy + t.y);
+      });
+    }
+
+    // 主遊戲迴圈
+    let lastFrameTime = performance.now();
+    function gameLoop(now) {
+      const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+      lastFrameTime = now;
+      const timeSec = now / 1000;
+
+      if (gameScreen === 'town') {
+        updateTown(dt);
+        renderTownScene(timeSec);
+      } else if (gameScreen === 'battle') {
+        updateBattle(dt);
+        renderBattleScene(timeSec);
+      } else {
+        // 登入大廳背景也持續渲染動態主城舞台
+        renderTownScene(timeSec);
+      }
+      requestAnimationFrame(gameLoop);
+    }
+
+    window.showToast = function(msg, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const div = document.createElement('div');
+      const styles = {
+        success: 'bg-emerald-950/95 border-emerald-400 text-emerald-200',
+        error: 'bg-rose-950/95 border-rose-400 text-rose-200',
+        info: 'bg-slate-900/95 border-amber-400 text-amber-200'
+      };
+      div.className = `px-4 py-2 rounded-2xl border text-xs font-bold shadow-xl transition-all ${styles[type] || styles.info}`;
+      div.textContent = msg;
+      container.appendChild(div);
+      setTimeout(() => {
+        div.style.opacity = '0';
+        setTimeout(() => div.remove(), 300);
+      }, 2800);
+    };
+
+    window.addEventListener('load', () => {
+      initCloudServices();
+      requestAnimationFrame(gameLoop);
+    });
+  </script>
+
+</body></html>
