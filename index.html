@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>健身倖存者：熱量大作戰 v2.3 - 2.5D 立體擂台版</title>
+  <title>健身倖存者：熱量大作戰 v2.7 - 揮舞手感強化版</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
     body, html {
       margin: 0; padding: 0; width: 100%; height: 100%;
-      overflow: hidden; background-color: #050811;
+      overflow: hidden; background-color: #050814;
       font-family: 'Noto Sans TC', sans-serif; color: #f8fafc;
     }
     canvas { display: block; width: 100%; height: 100%; touch-action: none; }
@@ -53,10 +53,11 @@
   <div id="globalBannerBar" class="fixed top-0 left-0 right-0 z-40 pointer-events-none flex justify-center pt-1 px-2">
     <div class="pointer-events-auto flex items-center gap-2 bg-slate-950/90 border border-amber-500/40 rounded-full px-3 py-1 text-[11px] shadow-lg max-w-full">
       <span id="cloudStatusDot" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold shrink-0">🌐 全服雲端已連線</span>
+      <span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 font-black shrink-0">v2.7 揮舞強化</span>
       <span id="onlineCounterBadge" class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/40 font-bold shrink-0">
         👥 在線: <b id="onlineCountNum">1</b>
       </span>
-      <span id="globalNoticeText" class="text-amber-200 truncate font-medium">📢 歡迎來到《健身倖存者》2.5D 立體擂台版！</span>
+      <span id="globalNoticeText" class="text-amber-200 truncate font-medium">📢 歡迎來到《健身倖存者》v2.7 揮舞手感強化版！</span>
       <button onclick="openPublishModal()" class="ml-1 px-2 py-0.5 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold shrink-0 transition">
         🔗 發佈連結
       </button>
@@ -71,7 +72,7 @@
     <div class="glass-panel w-full max-w-md rounded-3xl p-6 border-2 border-amber-400/40 relative overflow-hidden">
       <div class="text-center mb-4">
         <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-bold mb-2">
-          ⚡ 2.5D Q版健身動作 RPG • 全服雲端版
+          ⚡ 2.5D 像素精靈 RPG • 全服雲端版 v2.7
         </div>
         <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-yellow-200 to-orange-400">
           健身倖存者：熱量大作戰
@@ -145,7 +146,7 @@
   <!-- 2. 新手捏臉與初始武器選擇 -->
   <div id="charCreateOverlay" class="fixed inset-0 z-30 hidden flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md">
     <div class="glass-panel w-full max-w-lg rounded-3xl p-6 border-2 border-sky-400/50">
-      <h2 class="text-xl font-black text-center text-sky-300 mb-1">🎨 打造你的 Q 版健身勇者</h2>
+      <h2 class="text-xl font-black text-center text-sky-300 mb-1">🎨 打造你的像素健身勇者</h2>
       <p class="text-xs text-center text-slate-400 mb-4">外觀與武器可隨時在遊戲中免費更換</p>
       <div class="flex flex-col sm:flex-row items-center gap-4 mb-4">
         <div class="w-36 h-40 rounded-2xl bg-slate-900/90 border border-slate-700 flex items-center justify-center relative shrink-0">
@@ -170,7 +171,7 @@
               <button type="button" onclick="setCreateAttr('hairColor','#1e293b')" class="w-6 h-6 rounded-full bg-slate-800 border border-slate-500"></button>
               <span class="text-slate-600">|</span>
               <button type="button" onclick="setCreateAttr('outfitColor','#ef4444')" class="w-6 h-6 rounded-lg bg-red-500 border border-white"></button>
-              <button type="button" onclick="setCreateAttr('outfitColor','#3b82f6')" class="w-6 h-6 rounded-lg bg-blue-500 border border-slate-600"></button>
+              <button type="button" onclick="setCreateAttr('outfitColor','#2563eb')" class="w-6 h-6 rounded-lg bg-blue-600 border border-slate-600"></button>
               <button type="button" onclick="setCreateAttr('outfitColor','#10b981')" class="w-6 h-6 rounded-lg bg-emerald-500 border border-slate-600"></button>
               <button type="button" onclick="setCreateAttr('outfitColor','#a855f7')" class="w-6 h-6 rounded-lg bg-purple-500 border border-slate-600"></button>
             </div>
@@ -178,7 +179,7 @@
           <div>
             <label class="text-xs font-bold text-slate-300 block mb-1">初始鍛鍊武器</label>
             <div class="grid grid-cols-3 gap-1.5">
-              <button type="button" onclick="setCreateAttr('weapon','dumbbell')" id="wpBtn_dumbbell" class="p-2 rounded-xl bg-amber-500/20 border border-amber-400 text-xs font-bold text-amber-200">🏋️ 雙手啞鈴</button>
+              <button type="button" onclick="setCreateAttr('weapon','dumbbell')" id="wpBtn_dumbbell" class="p-2 rounded-xl bg-amber-500/20 border border-amber-400 text-xs font-bold text-amber-200">🏋️ 雙手槓鈴</button>
               <button type="button" onclick="setCreateAttr('weapon','kettlebell')" id="wpBtn_kettlebell" class="p-2 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-slate-300">🔔 爆裂壺鈴</button>
               <button type="button" onclick="setCreateAttr('weapon','rope')" id="wpBtn_rope" class="p-2 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-slate-300">➰ 疾風跳繩</button>
             </div>
@@ -251,6 +252,19 @@
       <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden border border-slate-700">
         <div id="battleWaveBar" class="h-full bg-gradient-to-r from-amber-400 to-rose-500 transition-all" style="width: 0%"></div>
       </div>
+    </div>
+  </div>
+
+  <!-- 升級三選一強化彈窗 -->
+  <div id="levelUpModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+    <div class="glass-panel w-full max-w-xl rounded-3xl p-5 border-2 border-amber-400">
+      <div class="text-center mb-4">
+        <div class="inline-block px-3 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 text-xs font-black mb-1">
+          ⚡ 戰鬥中突破升級！
+        </div>
+        <h3 class="text-xl font-black text-white">選擇一項揮舞／燃脂強化</h3>
+      </div>
+      <div id="levelUpCards" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
     </div>
   </div>
 
@@ -520,26 +534,233 @@
     }
 
     let serverConfig = {
-      notice: "歡迎來到《健身倖存者》2.5D 立體擂台版！靠近中間訓練領導員即可出戰！",
+      notice: "歡迎來到《健身倖存者》v2.7 揮舞手感強化版！靠近中間訓練領導員即可出戰！",
       expMult: 1,
       hpMult: 1,
       maintenance: false
     };
 
     const MONSTER_CODEX = [
-      { id: "boba", name: "珍奶史萊姆", kcal: 650, hp: 60, spd: 1.35, exp: 25, color: "#d97706", icon: "🧋", desc: "全糖加珍珠，高糖分黏液會減緩移動！" },
-      { id: "fries", name: "邪惡炸薯條怪", kcal: 480, hp: 45, spd: 1.9, exp: 20, color: "#facc15", icon: "🍟", desc: "成群結隊高速衝鋒的酥脆反式脂肪！" },
-      { id: "burger", name: "雙層起司巨無霸", kcal: 980, hp: 160, spd: 0.95, exp: 55, color: "#ea580c", icon: "🍔", desc: "厚重脂肪裝甲，需要強力重擊才能破防！" },
-      { id: "cake", name: "鮮奶油魔王 (BOSS)", kcal: 2400, hp: 650, spd: 1.15, exp: 220, color: "#ec4899", icon: "🎂", desc: "甜食帝國領主，會發射草莓糖霜彈幕！" }
+      { id: "boba", name: "珍奶怪", kcal: 650, hp: 65, spd: 1.4, exp: 25, color: "#d97706", icon: "🧋", desc: "全糖加珍珠，晃動著手腳與吸管逼近！" },
+      { id: "fries", name: "炸薯條怪", kcal: 480, hp: 48, spd: 2.0, exp: 20, color: "#facc15", icon: "🍟", desc: "酥脆薯條小怪，雙腳飛奔包圍勇者！" },
+      { id: "burger", name: "雙層起司漢堡怪", kcal: 980, hp: 170, spd: 1.05, exp: 55, color: "#ea580c", icon: "🍔", desc: "厚實肉排與起司臂膀，正面硬碰硬！" },
+      { id: "cake", name: "鮮奶油魔王 (BOSS)", kcal: 2400, hp: 720, spd: 1.2, exp: 220, color: "#ec4899", icon: "🎂", desc: "甜食帝國巨獸，體型龐大且血量極厚！" }
     ];
 
     const EQUIP_CATALOG = [
-      { id: "wp_dumbbell", slot: "weapon", name: "精鋼六角啞鈴", atk: 12, spd: 0, icon: "🏋️", rarity: "精良" },
-      { id: "wp_kettlebell", slot: "weapon", name: "爆裂火山壺鈴", atk: 18, spd: -0.2, icon: "🔔", rarity: "稀有" },
-      { id: "wp_rope", slot: "weapon", name: "音速碳纖跳繩", atk: 10, spd: 0.8, icon: "➰", rarity: "精良" },
+      { id: "wp_dumbbell", slot: "weapon", name: "精鋼重型槓鈴", atk: 14, spd: 0, icon: "🏋️", rarity: "精良" },
+      { id: "wp_kettlebell", slot: "weapon", name: "爆裂火山壺鈴", atk: 20, spd: -0.15, icon: "🔔", rarity: "稀有" },
+      { id: "wp_rope", slot: "weapon", name: "音速碳纖跳繩", atk: 12, spd: 0.75, icon: "➰", rarity: "精良" },
       { id: "ar_tank", slot: "armor", name: "透氣排汗戰袍", atk: 4, spd: 0.3, icon: "👕", rarity: "普通" },
-      { id: "sh_runner", slot: "shoes", name: "氣墊燃脂跑鞋", atk: 2, spd: 0.9, icon: "👟", rarity: "稀有" }
+      { id: "sh_runner", slot: "shoes", name: "氣墊燃脂跑鞋", atk: 2, spd: 0.85, icon: "👟", rarity: "稀有" }
     ];
+
+    const UPGRADE_POOL = [
+      { id: "pwr", name: "狂暴揮擊", icon: "💪", desc: "每次揮舞傷害 +25%，擊退力道提升", apply: p => { p.dmgMult += 0.25; } },
+      { id: "wide", name: "旋風掃蕩", icon: "🌀", desc: "刀光與橫掃打擊半徑 +22%", apply: p => { p.areaMult += 0.22; } },
+      { id: "haste", name: "疾風連擊", icon: "⚡", desc: "揮舞冷卻縮短，出招節奏 +22%", apply: p => { p.spdMult += 0.22; } },
+      { id: "heal", name: "高蛋白回血", icon: "🥤", desc: "立刻回復 40 點生命值並提升移動速度", apply: (p, st) => { st.hp = Math.min(st.maxHp, st.hp + 40); p.spdMult += 0.1; } }
+    ];
+
+    const SPRITE_CACHE = {};
+
+    function buildPixelSprite(grid, palette, scale = 3) {
+      const h = grid.length;
+      const w = grid[0].length;
+      const c = document.createElement("canvas");
+      c.width = w * scale;
+      c.height = h * scale;
+      const g = c.getContext("2d");
+      g.imageSmoothingEnabled = false;
+      for (let y = 0; y < h; y++) {
+        const row = grid[y];
+        for (let x = 0; x < w; x++) {
+          const ch = row[x];
+          if (ch !== "." && palette[ch]) {
+            g.fillStyle = palette[ch];
+            g.fillRect(x * scale, y * scale, scale, scale);
+          }
+        }
+      }
+      return c;
+    }
+
+    function getHeroSprite(profile, frameIdx = 0) {
+      const hc = profile.hairColor || "#fbbf24";
+      const oc = profile.outfitColor || "#2563eb";
+      const wp = profile.weapon || "dumbbell";
+      const hs = Number(profile.hairStyle) || 0;
+      const key = `${hc}_${oc}_${wp}_${hs}_${frameIdx}`;
+      if (SPRITE_CACHE[key]) return SPRITE_CACHE[key];
+
+      const pal = {
+        "O": "#090d16",
+        "H": hc,
+        "L": "#fef08a",
+        "B": "#ef4444",
+        "S": "#fed7aa",
+        "D": "#f59e0b",
+        "E": "#0f172a",
+        "W": "#ffffff",
+        "M": "#e11d48",
+        "C": oc,
+        "T": "#38bdf8",
+        "P": "#1e3a8a",
+        "G": "#94a3b8",
+        "K": "#1e293b"
+      };
+
+      const baseGrid = [
+        "........OO....OO............",
+        ".......OHHO..OHHO...........",
+        "......OHLLHOOHLLHO..........",
+        ".....OHHLLHHHHLLHHO.........",
+        "....OOHHHHHHHHHHHHOO........",
+        "...OHHHBBBBBBBBBBBBHO.......",
+        "....OOHSSSSSSSSSSSSOO.......",
+        "....OSWEEWSSSSWEEWSSO.......",
+        "....OSWEEWSSSSWEEWSSO.......",
+        "....OSSSSSSMMSSSSSSOO.......",
+        ".....OOSSSSSSSSSSOO.........",
+        "....OODSSSSSSSSSSDOO........",
+        "...OCCCCCCCCCCCCCCCCO.......",
+        "..OCTTCCCCCCCCCCCCCTTO......",
+        ".OSSDCCCCCCCCCCCCCCDDSSO....",
+        ".OSSSDCCCCCCCCCCCCDDSSSO....",
+        "..OSSDCCCCCCCCCCCCDDSSO.....",
+        "...OOCCCCCCCCCCCCCCOO.......",
+        "....OPPPPPPPPPPPPPPO........",
+        "....OPPPPPPOOPPPPPPO........",
+        "....OSSSSSO..OSSSSSO........",
+        "....ODSSSO....ODSSSO........",
+        "....OSSSSO....OSSSSO........",
+        "...OTTTTTO....OTTTTTO.......",
+        "..OTTTTTTO....OTTTTTTO......",
+        "..OWWWWWWO....OWWWWWWO......",
+        "..OOOOOOOO....OOOOOOOO......"
+      ];
+
+      const grid = baseGrid.map(r => r.split(""));
+
+      if (hs === 1) {
+        grid[4][2] = "O"; grid[4][3] = "H";
+        grid[5][1] = "O"; grid[5][2] = "H"; grid[5][3] = "H";
+        grid[6][1] = "O"; grid[6][2] = "H"; grid[6][3] = "O";
+        grid[7][2] = "O"; grid[7][3] = "H";
+      } else if (hs === 3) {
+        grid[1][5] = "O"; grid[1][6] = "H"; grid[1][7] = "O";
+        grid[1][16] = "O"; grid[1][17] = "H"; grid[1][18] = "O";
+      }
+
+      if (frameIdx === 1) {
+        grid[23] = "...OTTTTTO......OTTTTTO.....".split("");
+        grid[24] = "..OTTTTTTO......OTTTTTTO....".split("");
+        grid[25] = "..OWWWWWWO......OWWWWWWO....".split("");
+        grid[26] = "..OOOOOOOO......OOOOOOOO....".split("");
+      }
+
+      const armY = frameIdx === 2 ? 11 : 15;
+      if (wp === "kettlebell") {
+        grid[armY - 1][20] = "O"; grid[armY - 1][21] = "G"; grid[armY - 1][22] = "O";
+        for (let dy = 0; dy <= 3; dy++) {
+          for (let dx = 19; dx <= 23; dx++) grid[armY + dy][dx] = "K";
+        }
+      } else if (wp === "rope") {
+        for (let i = 18; i <= 25; i++) {
+          grid[armY][i] = "T";
+          grid[armY - 2][i] = "W";
+        }
+      } else {
+        for (let x = 14; x <= 26; x++) grid[armY][x] = "G";
+        for (let dy = -3; dy <= 3; dy++) {
+          grid[armY + dy][15] = "K";
+          grid[armY + dy][16] = "K";
+          grid[armY + dy][24] = "K";
+          grid[armY + dy][25] = "K";
+          grid[armY + dy][26] = "T";
+        }
+      }
+
+      const sprite = buildPixelSprite(grid.map(r => r.join("")), pal, 3);
+      SPRITE_CACHE[key] = sprite;
+      return sprite;
+    }
+
+    function getMonsterSprite(id) {
+      const key = "mon_" + id;
+      if (SPRITE_CACHE[key]) return SPRITE_CACHE[key];
+
+      const pal = {
+        "O": "#090d16",
+        "W": "#ffffff",
+        "P": "#f472b6",
+        "C": "#f8fafc",
+        "M": "#d97706",
+        "B": "#451a03",
+        "R": "#dc2626",
+        "Y": "#facc15",
+        "U": "#ea580c",
+        "G": "#22c55e",
+        "K": "#78350f",
+        "E": "#090d16"
+      };
+
+      let grid;
+      if (id === "boba") {
+        grid = [
+          ".........OO.........",
+          "........OPPO........",
+          "........OPPO........",
+          "....OOOOOOOOOOOO....",
+          "...OCCCCCCCCCCCCO...",
+          "....OMMMMMMMMMMO....",
+          "...OOMMMMMMMMMMOO...",
+          "..OSOMWEEWMWEEWOSO..",
+          "..OSOMWEEWMWEEWOSO..",
+          "...OOMMMMMMMMMMOO...",
+          "....OMBBMMBBMMBO....",
+          "....OMBBBBBBBBMO....",
+          ".....OOOOOOOOOO.....",
+          "......OOM..MOO......",
+          ".....OOMO..OMOO....."
+        ];
+      } else if (id === "fries") {
+        grid = [
+          "....OO..OO..OO......",
+          "...OYYOOYYOOYYO.....",
+          "...OYYOOYYOOYYO.....",
+          "..OYYYYYYYYYYYYO....",
+          "..ORRRRRRRRRRRRO....",
+          ".OORWEEWRRWEEWRROO..",
+          ".OORWEEWRRWEEWRROO..",
+          "..ORRRRRRRRRRRRO....",
+          "..ORRRYYYYYYRRRO....",
+          "...ORRRRRRRRRRO.....",
+          "....OOOOOOOOOO......",
+          ".....OOR..ROO.......",
+          "....OORO..OROO......"
+        ];
+      } else {
+        grid = [
+          "....OOOOOOOOOOOO....",
+          "..OOUUUWUUUUWUUUOO..",
+          ".OOUUUUUUUUUUUUUUOO.",
+          ".OOGGGGGGGGGGGGGGOO.",
+          "OOUUUKKKKKKKKKKUUUOO",
+          "OOUUUKWEEWKWEEWKUUOO",
+          ".OOUUKKKKKKKKKKUUOO.",
+          "..OOYYYYYYYYYYYYOO..",
+          "..OOUUUUUUUUUUUUOO..",
+          "...OOOOOOOOOOOOOO...",
+          ".....OOUU..UUOO.....",
+          "....OOUUO..OUUOO...."
+        ];
+      }
+
+      const sprite = buildPixelSprite(grid, pal, id === "cake" ? 4.5 : 3);
+      SPRITE_CACHE[key] = sprite;
+      return sprite;
+    }
 
     function createDefaultProfile(username, password, nick, email = "", weight = 70) {
       return {
@@ -555,7 +776,7 @@
         vip: username.toUpperCase() === "T01",
         hairStyle: 0,
         hairColor: "#fbbf24",
-        outfitColor: "#3b82f6",
+        outfitColor: "#2563eb",
         weapon: "dumbbell",
         equip: { weapon: "wp_dumbbell", armor: "ar_tank", shoes: "sh_runner" },
         equipLevel: 1,
@@ -626,6 +847,7 @@
     let lastPresencePush = 0;
 
     const battleState = {
+      pausedForUpgrade: false,
       stageName: "糖分沼澤",
       difficulty: 1,
       hp: 100,
@@ -644,16 +866,17 @@
       gemsGained: 0,
       attackCooldown: 0,
       slashTimer: 0,
-      slashDuration: 0.24,
+      slashDuration: 0.28,
       slashAngle: 0,
       slashDir: 1,
-      weaponAngle: 0,
+      swingPhase: 0,
       hitstop: 0,
       screenShake: 0,
       passives: { dmgMult: 1, spdMult: 1, areaMult: 1, regen: 0 },
       enemies: [],
       gems: [],
       slashes: [],
+      afterimages: [],
       particles: [],
       damageTexts: []
     };
@@ -751,7 +974,7 @@
       if (!c) return;
       const pctx = c.getContext("2d");
       pctx.clearRect(0, 0, c.width, c.height);
-      drawMapleCharacter(pctx, 70, 115, 1.35, tempCreateProfile, 1, 0, false);
+      drawFitnessHero(pctx, 70, 128, 1.35, tempCreateProfile, 1, 0, false, 0);
     }
 
     window.finishCharCreation = async function() {
@@ -810,7 +1033,7 @@
       if (ac) {
         const actx = ac.getContext("2d");
         actx.clearRect(0, 0, 44, 44);
-        drawMapleCharacter(actx, 22, 39, 0.55, currentPlayer, 1, 0, false);
+        drawFitnessHero(actx, 22, 41, 0.52, currentPlayer, 1, 0, false, 0);
       }
     }
 
@@ -839,115 +1062,35 @@
       } catch (e) {}
     }
 
-    function drawMapleCharacter(ctx, sx, sy, scale, profile, dir = 1, walkCycle = 0, isAttacking = false) {
+    function drawFitnessHero(ctx, sx, sy, scale, profile, dir = 1, walkCycle = 0, isAttacking = false, swingPhase = 0) {
       if (!ctx || !profile) return;
       ctx.save();
       try {
         ctx.translate(sx, sy);
-        ctx.fillStyle = "rgba(0, 0, 0, 0.36)";
+
+        ctx.fillStyle = "rgba(2, 6, 23, 0.58)";
         ctx.beginPath();
-        ctx.ellipse(0, 2 * scale, 16 * scale, 6 * scale, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, 3 * scale, 24 * scale, 8 * scale, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        const bob = Math.abs(Math.sin(walkCycle)) * 3.5 * scale;
+        const isMoving = Math.abs(Math.sin(walkCycle)) > 0.25;
+        const frameIdx = isAttacking ? 2 : (isMoving && Math.sin(walkCycle) > 0 ? 1 : 0);
+        const sprite = getHeroSprite(profile, frameIdx);
+
+        const bob = isMoving ? Math.abs(Math.sin(walkCycle)) * 4 * scale : 0;
+        /* 三段式揮砍：起手後仰 → 快速橫掃前傾 → 收刀回穩 */
+        let swingTilt = 0;
+        if (isAttacking) {
+          if (swingPhase < 0.25) swingTilt = -(swingPhase / 0.25) * 0.24;
+          else if (swingPhase < 0.7) swingTilt = -0.24 + ((swingPhase - 0.25) / 0.45) * 0.56;
+          else swingTilt = 0.32 - ((swingPhase - 0.7) / 0.3) * 0.32;
+        }
+
         ctx.translate(0, -bob);
         ctx.scale(dir * scale, scale);
-
-        const legSwing = Math.sin(walkCycle) * 5;
-        ctx.fillStyle = "#1e293b";
-        ctx.beginPath();
-        ctx.roundRect(-8 + legSwing, -10, 6, 10, 3);
-        ctx.roundRect(2 - legSwing, -10, 6, 10, 3);
-        ctx.fill();
-
-        ctx.fillStyle = profile.outfitColor || "#3b82f6";
-        ctx.beginPath();
-        ctx.roundRect(-11, -27, 22, 18, 6);
-        ctx.fill();
-        ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = 1.4;
-        ctx.stroke();
-
-        ctx.fillStyle = "#fde047";
-        ctx.beginPath();
-        ctx.moveTo(0, -23); ctx.lineTo(-3, -18); ctx.lineTo(1, -18); ctx.lineTo(-1, -13); ctx.lineTo(4, -19); ctx.lineTo(0, -19);
-        ctx.closePath();
-        ctx.fill();
-
-        ctx.fillStyle = "#fde68a";
-        ctx.beginPath();
-        ctx.arc(0, -40, 14, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = "#78350f";
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-
-        ctx.fillStyle = "#0f172a";
-        ctx.beginPath();
-        ctx.ellipse(4, -40, 2.2, 3.2, 0, 0, Math.PI * 2);
-        ctx.ellipse(10, -40, 2.2, 3.2, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "#ffffff";
-        ctx.beginPath();
-        ctx.arc(4.8, -41.2, 0.9, 0, Math.PI * 2);
-        ctx.arc(10.8, -41.2, 0.9, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = "rgba(244, 63, 94, 0.45)";
-        ctx.beginPath();
-        ctx.ellipse(2, -36, 2.5, 1.4, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = profile.hairColor || "#fbbf24";
-        const hs = Number(profile.hairStyle) || 0;
-        ctx.beginPath();
-        if (hs === 0) {
-          ctx.arc(0, -43, 14.5, Math.PI, 0);
-          ctx.lineTo(14, -47); ctx.lineTo(8, -55); ctx.lineTo(2, -49); ctx.lineTo(-4, -57); ctx.lineTo(-10, -49); ctx.lineTo(-15, -45);
-        } else if (hs === 1) {
-          ctx.arc(0, -43, 14.5, Math.PI * 0.9, Math.PI * 0.1);
-          ctx.moveTo(-13, -44); ctx.quadraticCurveTo(-24, -42, -20, -28); ctx.quadraticCurveTo(-13, -34, -12, -41);
-        } else if (hs === 2) {
-          ctx.arc(0, -43, 14.5, Math.PI, 0);
-          ctx.fill();
-          ctx.fillStyle = "#ef4444";
-          ctx.fillRect(-14, -47, 28, 4.5);
-        } else {
-          ctx.arc(0, -43, 14.5, Math.PI, 0);
-          ctx.arc(-11, -53, 5.5, 0, Math.PI * 2);
-          ctx.arc(11, -53, 5.5, 0, Math.PI * 2);
-        }
-        ctx.fill();
-
-        ctx.save();
-        ctx.translate(10, -20);
-        if (isAttacking) ctx.rotate(battleState.weaponAngle);
-        const wp = profile.weapon || "dumbbell";
-        if (wp === "kettlebell") {
-          ctx.fillStyle = "#475569";
-          ctx.beginPath();
-          ctx.arc(6, 2, 7, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.strokeStyle = "#cbd5e1";
-          ctx.lineWidth = 2.5;
-          ctx.beginPath();
-          ctx.arc(6, -5, 4, Math.PI, 0);
-          ctx.stroke();
-        } else if (wp === "rope") {
-          ctx.strokeStyle = "#38bdf8";
-          ctx.lineWidth = 2.5;
-          ctx.beginPath();
-          ctx.moveTo(0, 0);
-          ctx.quadraticCurveTo(16, -14, 18, 8);
-          ctx.stroke();
-        } else {
-          ctx.fillStyle = "#94a3b8";
-          ctx.fillRect(0, -2, 14, 4);
-          ctx.fillStyle = "#1e293b";
-          ctx.fillRect(-2, -6, 4, 12);
-          ctx.fillRect(12, -6, 4, 12);
-        }
-        ctx.restore();
+        ctx.rotate(swingTilt);
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(sprite, -sprite.width * 0.45, -sprite.height + 4);
       } catch (err) {}
       ctx.restore();
     }
@@ -956,31 +1099,31 @@
       ctx.save();
       const floatY = Math.sin(timeSec * 3) * 3;
       ctx.strokeStyle = npc.color;
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 2.2;
       ctx.beginPath();
-      ctx.ellipse(sx, sy + 2, 22, 9, 0, 0, Math.PI * 2);
+      ctx.ellipse(sx, sy + 3, 24, 9, 0, 0, Math.PI * 2);
       ctx.stroke();
 
-      drawMapleCharacter(ctx, sx, sy, 1.05, {
+      drawFitnessHero(ctx, sx, sy, 1.0, {
         hairStyle: npc.id === "nutritionist" ? 3 : 2,
         hairColor: npc.color,
         outfitColor: npc.color,
         weapon: npc.id === "blacksmith" ? "kettlebell" : "dumbbell"
-      }, 1, 0, false);
+      }, 1, 0, false, 0);
 
       ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
       const label = npc.icon + " " + npc.name;
       const tw = ctx.measureText(label).width + 16;
-      ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
+      ctx.fillStyle = "rgba(15, 23, 42, 0.9)";
       ctx.beginPath();
-      ctx.roundRect(sx - tw / 2, sy - 86 + floatY, tw, 22, 11);
+      ctx.roundRect(sx - tw / 2, sy - 92 + floatY, tw, 22, 11);
       ctx.fill();
       ctx.strokeStyle = npc.color;
       ctx.lineWidth = 1.5;
       ctx.stroke();
       ctx.fillStyle = "#ffffff";
       ctx.textAlign = "center";
-      ctx.fillText(label, sx, sy - 71 + floatY);
+      ctx.fillText(label, sx, sy - 77 + floatY);
       ctx.restore();
     }
 
@@ -1007,15 +1150,15 @@
         sub.textContent = "選擇要挑戰的熱量關卡（支援組隊加成）";
         body.innerHTML = `
           <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-emerald-500/40 flex items-center justify-between">
-            <div><div class="font-black text-emerald-300 text-sm">🧋 初級：糖分沼澤 (Lv.1+)</div><div class="text-xs text-slate-400">主要怪物：珍奶史萊姆、炸薯條怪</div></div>
+            <div><div class="font-black text-emerald-300 text-sm">🧋 初級：糖分沼澤 (Lv.1+)</div><div class="text-xs text-slate-400">主要怪物：珍奶怪、炸薯條怪</div></div>
             <button onclick="startBattleStage('糖分沼澤', 1)" class="maple-btn px-4 py-2 rounded-xl text-xs">出戰！</button>
           </div>
           <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-amber-500/40 flex items-center justify-between">
-            <div><div class="font-black text-amber-300 text-sm">🍔 中級：速食堡壘 (Lv.3+)</div><div class="text-xs text-slate-400">出現雙層起司巨無霸，掉落雙倍能量石</div></div>
+            <div><div class="font-black text-amber-300 text-sm">🍔 中級：速食堡壘 (Lv.3+)</div><div class="text-xs text-slate-400">出現雙層起司漢堡怪，掉落雙倍能量石</div></div>
             <button onclick="startBattleStage('速食堡壘', 2)" class="maple-btn px-4 py-2 rounded-xl text-xs">出戰！</button>
           </div>
           <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-rose-500/50 flex items-center justify-between">
-            <div><div class="font-black text-rose-300 text-sm">🎂 菁英：鮮奶油魔王殿 (Lv.5+)</div><div class="text-xs text-slate-400">討伐甜食帝國領主，燃燒 2400 大卡！</div></div>
+            <div><div class="font-black text-rose-300 text-sm">🎂 菁英：鮮奶油魔王殿 (Lv.5+)</div><div class="text-xs text-slate-400">討伐甜食帝國巨獸，燃燒 2400 大卡！</div></div>
             <button onclick="startBattleStage('鮮奶油魔王殿', 3)" class="maple-btn-purple px-4 py-2 rounded-xl text-xs">挑戰 BOSS</button>
           </div>
         `;
@@ -1186,7 +1329,7 @@
         </div>
         <div class="text-xs font-bold text-slate-300">免費更換運動服配色：</div>
         <div class="flex gap-2">
-          ${["#ef4444","#3b82f6","#10b981","#a855f7","#f59e0b"].map(col => `
+          ${["#ef4444","#2563eb","#10b981","#a855f7","#f59e0b"].map(col => `
             <button onclick="changeOutfitColor('${col}')" class="w-8 h-8 rounded-xl border-2 border-white" style="background:${col}"></button>
           `).join("")}
         </div>
@@ -1246,10 +1389,41 @@
       showToast("📋 已複製公開遊戲網址！", "success");
     };
 
-    /* ==================== 8. 割草動作戰鬥系統（2.5D 強化版） ==================== */
+    /* ==================== 升級三選一強化 ==================== */
+    function openLevelUpChoices() {
+      battleState.pausedForUpgrade = true;
+      const shuffled = [...UPGRADE_POOL].sort(() => Math.random() - 0.5).slice(0, 3);
+      const container = document.getElementById("levelUpCards");
+      container.innerHTML = shuffled.map(up => `
+        <button onclick="selectUpgradeOption('${up.id}')" class="p-4 rounded-2xl bg-slate-900/95 hover:bg-slate-800 border-2 border-amber-400/50 hover:border-amber-300 text-left flex flex-col justify-between transition">
+          <div>
+            <div class="text-3xl mb-2">${up.icon}</div>
+            <div class="font-black text-base text-amber-300 mb-1">${up.name}</div>
+            <div class="text-xs text-slate-300 leading-relaxed">${up.desc}</div>
+          </div>
+          <div class="mt-3 text-[11px] font-black text-emerald-300">點擊強化 ➔</div>
+        </button>
+      `).join("");
+      document.getElementById("levelUpModal").classList.remove("hidden");
+    }
+
+    window.selectUpgradeOption = function(id) {
+      const chosen = UPGRADE_POOL.find(u => u.id === id);
+      if (chosen) {
+        chosen.apply(battleState.passives, battleState);
+        showToast("⚡ 強化生效：「" + chosen.name + "」！", "success");
+      }
+      document.getElementById("levelUpModal").classList.add("hidden");
+      battleState.pausedForUpgrade = false;
+      refreshHudUI();
+    };
+
+    /* ==================== 割草動作戰鬥系統（三段式揮舞、殘影、卡肉與擊退） ==================== */
     window.startBattleStage = function(stageName, diff) {
       closeModal("npcModal");
       gameScreen = "battle";
+      battleState.pausedForUpgrade = false;
+      document.getElementById("levelUpModal").classList.add("hidden");
       document.getElementById("townMiniGuide").classList.add("hidden");
       document.getElementById("battleTopBar").classList.remove("hidden");
 
@@ -1269,38 +1443,39 @@
       battleState.gemsGained = 0;
       battleState.attackCooldown = 0;
       battleState.slashTimer = 0;
-      battleState.slashDuration = 0.24;
+      battleState.slashDuration = 0.28;
       battleState.slashAngle = 0;
       battleState.slashDir = 1;
-      battleState.weaponAngle = 0;
+      battleState.swingPhase = 0;
       battleState.hitstop = 0;
       battleState.screenShake = 0;
       battleState.enemies = [];
       battleState.gems = [];
       battleState.slashes = [];
+      battleState.afterimages = [];
       battleState.particles = [];
       battleState.damageTexts = [];
       battleState.passives = { dmgMult: 1, spdMult: 1, areaMult: 1, regen: 0 };
 
       refreshHudUI();
       pushPresenceNow(true);
-      spawnEnemyWave(8 + diff * 3);
-      showToast("⚔️ 進入「" + stageName + "」！2.5D 斬擊啟動，橫掃熱量怪物！", "info");
+      spawnEnemyWave(10 + diff * 3);
+      showToast("⚔️ 進入「" + stageName + "」！揮舞健身器械橫掃熱量怪物！", "info");
     };
 
     function spawnEnemyWave(count) {
       for (let i = 0; i < count; i++) {
         const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
-        const dist = 240 + Math.random() * 130;
-        let poolIdx = 0;
-        if (battleState.difficulty === 2) poolIdx = Math.random() < 0.4 ? 2 : (Math.random() < 0.5 ? 1 : 0);
-        if (battleState.difficulty === 3) poolIdx = (i === 0 && battleState.wave >= 2) ? 3 : Math.floor(Math.random() * 3);
+        const dist = 240 + Math.random() * 190;
+        let poolIdx = i % 3;
+        if (battleState.difficulty === 2) poolIdx = Math.random() < 0.45 ? 2 : (Math.random() < 0.5 ? 1 : 0);
+        if (battleState.difficulty === 3) poolIdx = (i === 0 && battleState.wave >= 1) ? 3 : Math.floor(Math.random() * 3);
         const tpl = MONSTER_CODEX[poolIdx];
         const maxHp = Math.round(tpl.hp * (1 + (battleState.difficulty - 1) * 0.45) * serverConfig.hpMult);
         battleState.enemies.push({
           ...tpl,
-          x: battleState.x + Math.cos(angle) * dist,
-          y: battleState.y + Math.sin(angle) * dist,
+          x: Math.max(-520, Math.min(520, battleState.x + Math.cos(angle) * dist)),
+          y: Math.max(-360, Math.min(360, battleState.y + Math.sin(angle) * dist)),
           vx: 0,
           vy: 0,
           hp: maxHp,
@@ -1313,48 +1488,50 @@
 
     function spawnSlashEffect(px, py, aimAngle, radius, weaponType) {
       const palette = weaponType === "kettlebell"
-        ? { outer: "#fb923c", inner: "#fef08a", core: "#ffffff" }
+        ? { outer: "#f97316", inner: "#fde047", core: "#ffffff" }
         : weaponType === "rope"
-          ? { outer: "#38bdf8", inner: "#a5f3fc", core: "#ffffff" }
-          : { outer: "#facc15", inner: "#fef9c3", core: "#ffffff" };
+          ? { outer: "#0284c7", inner: "#67e8f9", core: "#ffffff" }
+          : { outer: "#f59e0b", inner: "#fde047", core: "#ffffff" };
 
       battleState.slashes.push({
         x: px,
-        y: py - 18,
+        y: py - 24,
         angle: aimAngle,
         radius: radius,
-        life: 0.22,
-        maxLife: 0.22,
+        life: 0.25,
+        maxLife: 0.25,
         swingDir: battleState.slashDir,
         ...palette
       });
       battleState.slashDir *= -1;
     }
 
-    function spawnHitSparks(x, y, color, count = 7) {
+    function spawnHitSparks(x, y, color, count = 8) {
       for (let i = 0; i < count; i++) {
         const a = Math.random() * Math.PI * 2;
-        const spd = 70 + Math.random() * 150;
+        const spd = 85 + Math.random() * 180;
         battleState.particles.push({
           x: x,
-          y: y - 16,
+          y: y - 20,
           vx: Math.cos(a) * spd,
-          vy: Math.sin(a) * spd * 0.65 - 40,
-          size: 3 + Math.random() * 3.5,
+          vy: Math.sin(a) * spd * 0.65 - 45,
+          size: 3.5 + Math.random() * 4,
           color: color,
-          life: 0.28 + Math.random() * 0.16,
-          maxLife: 0.44
+          life: 0.3 + Math.random() * 0.16,
+          maxLife: 0.46
         });
       }
     }
 
     function updateBattle(dt) {
+      if (battleState.pausedForUpgrade) return;
+
       if (battleState.hitstop > 0) {
         battleState.hitstop -= dt;
-        battleState.screenShake = Math.max(0, battleState.screenShake - dt * 28);
+        battleState.screenShake = Math.max(0, battleState.screenShake - dt * 32);
         return;
       }
-      battleState.screenShake = Math.max(0, battleState.screenShake - dt * 24);
+      battleState.screenShake = Math.max(0, battleState.screenShake - dt * 26);
 
       battleState.timer -= dt;
       if (battleState.timer <= 0) {
@@ -1372,13 +1549,27 @@
       if (keysPressed["KeyA"] || keysPressed["ArrowLeft"]) vx -= 1;
       if (keysPressed["KeyD"] || keysPressed["ArrowRight"]) vx += 1;
 
+      const prevX = battleState.x, prevY = battleState.y;
       if (vx !== 0 || vy !== 0) {
         const len = Math.hypot(vx, vy);
-        const spd = (3.5 + currentPlayer.level * 0.08) * battleState.passives.spdMult;
+        const spd = (4.1 + currentPlayer.level * 0.08) * battleState.passives.spdMult;
         battleState.x += (vx / len) * spd;
-        battleState.y += (vy / len) * spd * 0.78;
+        battleState.y += (vy / len) * spd * 0.82;
         if (vx !== 0) battleState.dir = vx > 0 ? 1 : -1;
-        battleState.walkCycle += dt * 13;
+        battleState.walkCycle += dt * 14;
+
+        /* 移動或揮砍時留下半透明殘影 */
+        if (Math.random() < 0.35) {
+          battleState.afterimages.push({
+            x: prevX,
+            y: prevY,
+            z: battleState.z || 0,
+            dir: battleState.dir,
+            walkCycle: battleState.walkCycle,
+            life: 0.16,
+            maxLife: 0.16
+          });
+        }
       }
 
       if (battleState.z > 0 || battleState.vz !== 0) {
@@ -1390,20 +1581,19 @@
         }
       }
 
-      battleState.x = Math.max(-360, Math.min(360, battleState.x));
-      battleState.y = Math.max(-280, Math.min(280, battleState.y));
+      battleState.x = Math.max(-540, Math.min(540, battleState.x));
+      battleState.y = Math.max(-360, Math.min(360, battleState.y));
 
       battleState.attackCooldown -= dt;
       if (battleState.slashTimer > 0) {
         battleState.slashTimer -= dt;
-        const progress = 1 - Math.max(0, battleState.slashTimer / battleState.slashDuration);
-        battleState.weaponAngle = (progress - 0.5) * 2.7 * battleState.slashDir;
+        battleState.swingPhase = 1 - Math.max(0, battleState.slashTimer / battleState.slashDuration);
       } else {
-        battleState.weaponAngle = Math.sin(performance.now() / 160) * 0.15;
+        battleState.swingPhase = 0;
       }
 
       if (battleState.attackCooldown <= 0) {
-        battleState.attackCooldown = 0.48;
+        battleState.attackCooldown = Math.max(0.22, 0.46 / battleState.passives.spdMult);
         battleState.slashTimer = battleState.slashDuration;
 
         let nearest = null, minD = Infinity;
@@ -1416,13 +1606,13 @@
           ? Math.atan2(nearest.y - battleState.y, nearest.x - battleState.x)
           : (battleState.dir >= 0 ? 0 : Math.PI);
 
-        if (nearest && minD < 260) {
+        if (nearest && minD < 320) {
           battleState.dir = nearest.x >= battleState.x ? 1 : -1;
         }
 
         const partyBonus = 1 + ((currentPlayer.partyMembers?.length || 1) - 1) * 0.2;
-        const baseAtk = (24 + currentPlayer.level * 6 + currentPlayer.equipLevel * 9) * battleState.passives.dmgMult * partyBonus;
-        const hitRadius = 104 * battleState.passives.areaMult;
+        const baseAtk = (28 + currentPlayer.level * 6 + currentPlayer.equipLevel * 9) * battleState.passives.dmgMult * partyBonus;
+        const hitRadius = 124 * battleState.passives.areaMult;
         const wp = currentPlayer.weapon || "dumbbell";
 
         spawnSlashEffect(battleState.x, battleState.y, aimAngle, hitRadius, wp);
@@ -1434,44 +1624,54 @@
           const dist = Math.hypot(dx, dy);
           if (dist <= hitRadius) {
             hitAny = true;
-            const isCrit = Math.random() < 0.25;
-            const dmg = Math.round(baseAtk * (0.92 + Math.random() * 0.28) * (isCrit ? 1.5 : 1));
+            const isCrit = Math.random() < 0.28;
+            const dmg = Math.round(baseAtk * (0.94 + Math.random() * 0.26) * (isCrit ? 1.5 : 1));
             en.hp -= dmg;
-            en.hitFlash = 0.14;
+            en.hitFlash = 0.15;
 
             const nx = dist > 0.1 ? dx / dist : Math.cos(aimAngle);
             const ny = dist > 0.1 ? dy / dist : Math.sin(aimAngle);
-            const knock = en.id === "cake" ? 3.5 : 11;
+            const knockBase = en.id === "cake" ? 4 : 15;
+            const knock = knockBase * (0.85 + battleState.passives.dmgMult * 0.25);
             en.vx = nx * knock;
-            en.vy = ny * knock * 0.8;
+            en.vy = ny * knock * 0.82;
 
-            spawnHitSparks(en.x, en.y, isCrit ? "#fb7185" : "#fde047", isCrit ? 10 : 6);
+            spawnHitSparks(en.x, en.y, isCrit ? "#fb7185" : "#fde047", isCrit ? 12 : 8);
             battleState.damageTexts.push({
               x: en.x,
-              y: en.y - 28,
+              y: en.y - 34,
               text: isCrit ? ("-" + dmg + "!") : ("-" + dmg),
-              life: 0.72,
+              life: 0.75,
               color: isCrit ? "#fb7185" : "#fde047",
-              scale: isCrit ? 1.25 : 1
+              scale: isCrit ? 1.3 : 1.08
             });
           }
         });
 
         if (hitAny) {
-          battleState.hitstop = 0.025;
-          battleState.screenShake = Math.min(8, battleState.screenShake + 4.5);
+          battleState.hitstop = 0.028;
+          battleState.screenShake = Math.min(9, battleState.screenShake + 5.2);
         }
       }
 
       for (let i = battleState.enemies.length - 1; i >= 0; i--) {
         const en = battleState.enemies[i];
         if (en.hitFlash > 0) en.hitFlash -= dt;
-        en.hopPhase += dt * 9;
+        en.hopPhase += dt * 10;
 
         if (en.hp <= 0) {
           battleState.kills++;
           battleState.kcalBurned += en.kcal;
-          spawnHitSparks(en.x, en.y, en.color, 10);
+          spawnHitSparks(en.x, en.y, en.color, 12);
+          const gainExp = Math.round(en.exp * serverConfig.expMult);
+          battleState.damageTexts.push({
+            x: en.x,
+            y: en.y - 50,
+            text: "+" + gainExp + " EXP",
+            life: 0.82,
+            color: "#a3e635",
+            scale: 0.95
+          });
           battleState.gems.push({ x: en.x, y: en.y, exp: en.exp, gem: Math.random() < 0.35 ? 3 : 0 });
           battleState.enemies.splice(i, 1);
           continue;
@@ -1481,11 +1681,11 @@
         const dy = battleState.y - en.y;
         const d = Math.hypot(dx, dy) || 1;
         en.x += (dx / d) * en.spd + (en.vx || 0);
-        en.y += (dy / d) * en.spd * 0.82 + (en.vy || 0);
+        en.y += (dy / d) * en.spd * 0.84 + (en.vy || 0);
         en.vx = (en.vx || 0) * 0.82;
         en.vy = (en.vy || 0) * 0.82;
 
-        if (d < 26 && battleState.z < 14) {
+        if (d < 28 && battleState.z < 14) {
           battleState.hp -= 12 * dt;
           refreshHudUI();
           if (battleState.hp <= 0) {
@@ -1497,12 +1697,16 @@
 
       if (battleState.enemies.length === 0) {
         battleState.wave++;
-        spawnEnemyWave(10 + battleState.wave * 2);
+        spawnEnemyWave(12 + battleState.wave * 2);
       }
 
       for (let i = battleState.slashes.length - 1; i >= 0; i--) {
         battleState.slashes[i].life -= dt;
         if (battleState.slashes[i].life <= 0) battleState.slashes.splice(i, 1);
+      }
+      for (let i = battleState.afterimages.length - 1; i >= 0; i--) {
+        battleState.afterimages[i].life -= dt;
+        if (battleState.afterimages[i].life <= 0) battleState.afterimages.splice(i, 1);
       }
       for (let i = battleState.particles.length - 1; i >= 0; i--) {
         const p = battleState.particles[i];
@@ -1518,11 +1722,11 @@
         const dx = battleState.x - g.x;
         const dy = battleState.y - g.y;
         const d = Math.hypot(dx, dy) || 1;
-        if (d < 125) {
-          g.x += (dx / d) * 6.8;
-          g.y += (dy / d) * 6.8;
+        if (d < 130) {
+          g.x += (dx / d) * 7.2;
+          g.y += (dy / d) * 7.2;
         }
-        if (d < 24) {
+        if (d < 26) {
           const gainExp = Math.round(g.exp * serverConfig.expMult);
           battleState.expGained += gainExp;
           battleState.gemsGained += g.gem;
@@ -1532,7 +1736,10 @@
           if (currentPlayer.exp >= need) {
             currentPlayer.exp -= need;
             currentPlayer.level++;
-            showToast("🎉 升級至 Lv." + currentPlayer.level + "！全能力提升！", "success");
+            refreshHudUI();
+            battleState.gems.splice(i, 1);
+            openLevelUpChoices();
+            return;
           }
           refreshHudUI();
           battleState.gems.splice(i, 1);
@@ -1541,7 +1748,7 @@
 
       for (let i = battleState.damageTexts.length - 1; i >= 0; i--) {
         const t = battleState.damageTexts[i];
-        t.y -= 32 * dt;
+        t.y -= 34 * dt;
         t.life -= dt;
         if (t.life <= 0) battleState.damageTexts.splice(i, 1);
       }
@@ -1550,6 +1757,8 @@
     window.retreatToTown = function() { finishBattle(true); };
 
     async function finishBattle(victory) {
+      battleState.pausedForUpgrade = false;
+      document.getElementById("levelUpModal").classList.add("hidden");
       gameScreen = "town";
       currentPlayer.totalKcal += battleState.kcalBurned;
       await syncProfileToCloud(currentPlayer);
@@ -1574,7 +1783,6 @@
       document.getElementById("battleResultModal").classList.add("hidden");
     };
 
-    /* ==================== 9. 主畫布渲染與輸入監聽（2.5D 立體競技場 + 刀光） ==================== */
     const canvas = document.getElementById("gameCanvas");
     const ctx = canvas.getContext("2d");
 
@@ -1596,7 +1804,7 @@
     window.triggerPlayerJump = function() {
       if (gameScreen === "town" && townPlayer.z === 0) {
         townPlayer.vz = 7.2;
-      } else if (gameScreen === "battle" && (battleState.z || 0) === 0) {
+      } else if (gameScreen === "battle" && !battleState.pausedForUpgrade && (battleState.z || 0) === 0) {
         battleState.vz = 6.8;
       }
     };
@@ -1729,11 +1937,11 @@
           drawTownNpc(ctx, item.sp.x, item.sp.y, item.npc, timeSec);
         } else if (item.type === "remote") {
           const rp = item.rp;
-          drawMapleCharacter(ctx, item.sp.x, item.sp.y - (rp.z || 0), 1.0, rp, rp.dir || 1, 0, false);
-          drawNameplate(ctx, item.sp.x, item.sp.y - 68 - (rp.z || 0), rp.nick + " Lv." + (rp.level || 1), "#38bdf8");
+          drawFitnessHero(ctx, item.sp.x, item.sp.y - (rp.z || 0), 0.95, rp, rp.dir || 1, 0, false, 0);
+          drawNameplate(ctx, item.sp.x, item.sp.y - 78 - (rp.z || 0), rp.nick + " Lv." + (rp.level || 1), "#38bdf8");
         } else if (item.type === "self") {
-          drawMapleCharacter(ctx, item.sp.x, item.sp.y - townPlayer.z, 1.08, currentPlayer, townPlayer.dir, townPlayer.walkCycle, false);
-          drawNameplate(ctx, item.sp.x, item.sp.y - 72 - townPlayer.z, currentPlayer.nick + " (Lv." + currentPlayer.level + ")", "#fde047");
+          drawFitnessHero(ctx, item.sp.x, item.sp.y - townPlayer.z, 1.0, currentPlayer, townPlayer.dir, townPlayer.walkCycle, false, 0);
+          drawNameplate(ctx, item.sp.x, item.sp.y - 82 - townPlayer.z, currentPlayer.nick + " (Lv." + currentPlayer.level + ")", "#fde047");
         }
       });
     }
@@ -1755,28 +1963,64 @@
       ctx.restore();
     }
 
+    function drawFoodMonster(ctx, ex, ey, hop, sc, en) {
+      const sprite = getMonsterSprite(en.id);
+      const flash = en.hitFlash > 0;
+
+      ctx.save();
+      ctx.translate(ex, ey);
+
+      ctx.fillStyle = "rgba(2, 6, 23, 0.48)";
+      ctx.beginPath();
+      ctx.ellipse(0, 3, 20 * sc, 7 * sc, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.translate(0, -hop);
+      ctx.scale(sc, sc);
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(sprite, -sprite.width * 0.5, -sprite.height + 3);
+
+      if (flash) {
+        ctx.fillStyle = "rgba(255, 255, 255, 0.65)";
+        ctx.fillRect(-sprite.width * 0.45, -sprite.height + 4, sprite.width * 0.9, sprite.height - 6);
+      }
+
+      ctx.fillStyle = "#090d16";
+      ctx.fillRect(-18, -sprite.height - 5, 36, 5.5);
+      ctx.fillStyle = "#f43f5e";
+      ctx.fillRect(-18, -sprite.height - 5, 36 * Math.max(0, en.hp / en.maxHp), 5.5);
+
+      ctx.restore();
+    }
+
     function drawSlashArc(ctx, slash) {
       const ratio = Math.max(0, slash.life / slash.maxLife);
-      const sweep = 2.25;
+      const sweep = 2.55;
       const startA = slash.angle - (sweep * 0.5) * slash.swingDir;
       const endA = slash.angle + (sweep * 0.5) * slash.swingDir;
 
       ctx.save();
       ctx.translate(slash.x, slash.y);
-      ctx.scale(1, 0.72);
-      ctx.globalAlpha = Math.min(1, ratio * 1.25);
+      ctx.scale(1, 0.76);
+      ctx.globalAlpha = Math.min(1, ratio * 1.35);
+      ctx.lineCap = "round";
 
       ctx.strokeStyle = slash.outer;
-      ctx.lineWidth = 22 * ratio + 6;
-      ctx.lineCap = "round";
+      ctx.lineWidth = 30 * ratio + 8;
       ctx.beginPath();
-      ctx.arc(0, 0, slash.radius * (0.88 + (1 - ratio) * 0.14), startA, endA, slash.swingDir < 0);
+      ctx.arc(0, 0, slash.radius * (0.9 + (1 - ratio) * 0.15), startA, endA, slash.swingDir < 0);
+      ctx.stroke();
+
+      ctx.strokeStyle = slash.inner;
+      ctx.lineWidth = 16 * ratio + 4;
+      ctx.beginPath();
+      ctx.arc(0, 0, slash.radius * (0.93 + (1 - ratio) * 0.12), startA, endA, slash.swingDir < 0);
       ctx.stroke();
 
       ctx.strokeStyle = slash.core;
-      ctx.lineWidth = 8 * ratio + 2;
+      ctx.lineWidth = 6 * ratio + 2;
       ctx.beginPath();
-      ctx.arc(0, 0, slash.radius * (0.9 + (1 - ratio) * 0.12), startA, endA, slash.swingDir < 0);
+      ctx.arc(0, 0, slash.radius * (0.95 + (1 - ratio) * 0.1), startA, endA, slash.swingDir < 0);
       ctx.stroke();
 
       ctx.restore();
@@ -1786,26 +2030,26 @@
       const w = canvas.width, h = canvas.height;
       const shakeX = battleState.screenShake ? (Math.random() - 0.5) * battleState.screenShake : 0;
       const shakeY = battleState.screenShake ? (Math.random() - 0.5) * battleState.screenShake : 0;
-      const cx = w / 2 - battleState.x + shakeX;
-      const cy = h / 2 - battleState.y * 0.52 + shakeY;
+      const cx = w / 2 - battleState.x * 0.65 + shakeX;
+      const cy = h / 2 + 25 - battleState.y * 0.42 + shakeY;
 
       const bg = ctx.createLinearGradient(0, 0, 0, h);
-      bg.addColorStop(0, "#050811");
-      bg.addColorStop(1, "#0f172a");
+      bg.addColorStop(0, "#050918");
+      bg.addColorStop(0.55, "#0d1633");
+      bg.addColorStop(1, "#060a17");
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, w, h);
 
-      /* 2.5D 斜向等角立體擂台（含側面厚度與透視格線） */
-      const halfW = 460;
-      const halfD = 270;
-      const depthH = 42;
+      const halfW = Math.min(580, w * 0.46);
+      const halfD = Math.min(310, h * 0.34);
+      const depthH = 44;
+
       const topPt = { x: cx, y: cy - halfD };
       const rightPt = { x: cx + halfW, y: cy };
       const bottomPt = { x: cx, y: cy + halfD };
       const leftPt = { x: cx - halfW, y: cy };
 
-      /* 左側立體厚度 */
-      ctx.fillStyle = "#1e1b4b";
+      ctx.fillStyle = "#172554";
       ctx.beginPath();
       ctx.moveTo(leftPt.x, leftPt.y);
       ctx.lineTo(bottomPt.x, bottomPt.y);
@@ -1814,8 +2058,7 @@
       ctx.closePath();
       ctx.fill();
 
-      /* 右側立體厚度 */
-      ctx.fillStyle = "#312e81";
+      ctx.fillStyle = "#1e1b4b";
       ctx.beginPath();
       ctx.moveTo(bottomPt.x, bottomPt.y);
       ctx.lineTo(rightPt.x, rightPt.y);
@@ -1824,11 +2067,11 @@
       ctx.closePath();
       ctx.fill();
 
-      /* 擂台斜向地板 */
-      const arenaGrad = ctx.createLinearGradient(topPt.x, topPt.y, bottomPt.x, bottomPt.y);
-      arenaGrad.addColorStop(0, "#1e293b");
-      arenaGrad.addColorStop(1, "#0f172a");
-      ctx.fillStyle = arenaGrad;
+      const courtGrad = ctx.createLinearGradient(topPt.x, topPt.y, bottomPt.x, bottomPt.y);
+      courtGrad.addColorStop(0, "#1d4ed8");
+      courtGrad.addColorStop(0.5, "#1e3a8a");
+      courtGrad.addColorStop(1, "#0f172a");
+      ctx.fillStyle = courtGrad;
       ctx.beginPath();
       ctx.moveTo(topPt.x, topPt.y);
       ctx.lineTo(rightPt.x, rightPt.y);
@@ -1836,50 +2079,81 @@
       ctx.lineTo(leftPt.x, leftPt.y);
       ctx.closePath();
       ctx.fill();
+
       ctx.strokeStyle = "#38bdf8";
-      ctx.lineWidth = 2.5;
+      ctx.lineWidth = 3;
       ctx.stroke();
 
-      /* 斜向透視交叉格線 */
-      ctx.strokeStyle = "rgba(125, 211, 252, 0.16)";
-      ctx.lineWidth = 1;
-      const steps = 8;
-      for (let i = 1; i < steps; i++) {
-        const f = i / steps;
+      ctx.save();
+      ctx.strokeStyle = "rgba(186, 230, 253, 0.45)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo((topPt.x + leftPt.x) * 0.5, (topPt.y + leftPt.y) * 0.5);
+      ctx.lineTo((rightPt.x + bottomPt.x) * 0.5, (rightPt.y + bottomPt.y) * 0.5);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, 85, 44, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = "rgba(192, 132, 252, 0.45)";
+      ctx.beginPath();
+      ctx.ellipse(cx - halfW * 0.45, cy - halfD * 0.15, 95, 50, -0.35, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.ellipse(cx + halfW * 0.45, cy + halfD * 0.15, 95, 50, -0.35, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      [[topPt.x - 30, topPt.y - 75], [rightPt.x + 25, rightPt.y - 75], [leftPt.x - 25, leftPt.y - 75]].forEach(([lx, ly]) => {
+        ctx.strokeStyle = "#475569";
+        ctx.lineWidth = 4;
         ctx.beginPath();
-        ctx.moveTo(topPt.x + (leftPt.x - topPt.x) * f, topPt.y + (leftPt.y - topPt.y) * f);
-        ctx.lineTo(rightPt.x + (bottomPt.x - rightPt.x) * f, rightPt.y + (bottomPt.y - rightPt.y) * f);
+        ctx.moveTo(lx, ly + 75);
+        ctx.lineTo(lx, ly);
         ctx.stroke();
 
+        ctx.fillStyle = "#38bdf8";
         ctx.beginPath();
-        ctx.moveTo(topPt.x + (rightPt.x - topPt.x) * f, topPt.y + (rightPt.y - topPt.y) * f);
-        ctx.lineTo(leftPt.x + (bottomPt.x - leftPt.x) * f, leftPt.y + (bottomPt.y - leftPt.y) * f);
-        ctx.stroke();
-      }
+        ctx.roundRect(lx - 14, ly - 10, 28, 14, 4);
+        ctx.fill();
+      });
 
-      /* 2.5D 世界座標轉螢幕座標（含遠近微縮） */
       function to25D(wx, wy, wz = 0) {
-        const normY = Math.max(-1, Math.min(1, wy / 300));
+        const normY = Math.max(-1, Math.min(1, wy / 360));
         const depthScale = 1 + normY * 0.08;
         return {
-          x: cx + wx * 0.85 * depthScale,
-          y: cy + wy * 0.52 - wz * depthScale,
+          x: cx + wx * 0.72 * depthScale,
+          y: cy + wy * 0.46 - wz * depthScale,
           scale: depthScale
         };
       }
 
+      /* 繪製動作殘影 */
+      battleState.afterimages.forEach(ai => {
+        const ap = to25D(ai.x, ai.y, ai.z);
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, (ai.life / ai.maxLife) * 0.32);
+        drawFitnessHero(ctx, ap.x, ap.y, 1.15 * ap.scale, currentPlayer, ai.dir, ai.walkCycle, false, 0);
+        ctx.restore();
+      });
+
       battleState.gems.forEach(g => {
         const gp = to25D(g.x, g.y, 0);
-        const bob = Math.sin(timeSec * 6 + g.x) * 3;
-        ctx.fillStyle = "rgba(0,0,0,0.4)";
+        const bob = Math.sin(timeSec * 6 + g.x) * 3.5;
+        ctx.fillStyle = "rgba(0,0,0,0.45)";
         ctx.beginPath();
-        ctx.ellipse(gp.x, gp.y + 3, 6 * gp.scale, 2.6 * gp.scale, 0, 0, Math.PI * 2);
+        ctx.ellipse(gp.x, gp.y + 3, 7 * gp.scale, 3 * gp.scale, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.fillStyle = g.gem > 0 ? "#38bdf8" : "#34d399";
+        ctx.fillStyle = g.gem > 0 ? "#38bdf8" : "#facc15";
+        ctx.strokeStyle = "#090d16";
+        ctx.lineWidth = 1.5;
         ctx.beginPath();
-        ctx.arc(gp.x, gp.y - 4 + bob, 6 * gp.scale, 0, Math.PI * 2);
+        ctx.arc(gp.x, gp.y - 5 + bob, 6.5 * gp.scale, 0, Math.PI * 2);
         ctx.fill();
+        ctx.stroke();
       });
 
       const playerPt = to25D(battleState.x, battleState.y, battleState.z || 0);
@@ -1892,43 +2166,32 @@
       drawList.push({ depth: playerPt.y, kind: "player", px: playerPt.x, py: playerPt.y, sc: playerPt.scale });
       drawList.sort((a, b) => a.depth - b.depth);
 
+      const isSwinging = battleState.slashTimer > 0;
+
       drawList.forEach(item => {
         if (item.kind === "enemy") {
           const { en, ex, ey, sc } = item;
-          const r = (en.id === "cake" ? 28 : 18) * sc;
           const hop = Math.abs(Math.sin(en.hopPhase || 0)) * (en.id === "cake" ? 4 : 6) * sc;
-
-          ctx.fillStyle = "rgba(0, 0, 0, 0.42)";
-          ctx.beginPath();
-          ctx.ellipse(ex, ey + 3, r * 1.05, r * 0.36, 0, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.fillStyle = en.hitFlash > 0 ? "#ffffff" : en.color;
-          ctx.beginPath();
-          ctx.arc(ex, ey - 16 * sc - hop, r, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.strokeStyle = "rgba(255,255,255,0.4)";
-          ctx.lineWidth = 1.5;
-          ctx.stroke();
-
-          ctx.font = Math.round((en.id === "cake" ? 28 : 20) * sc) + "px sans-serif";
-          ctx.textAlign = "center";
-          ctx.fillText(en.icon, ex, ey - 8 * sc - hop);
-
-          const bwBar = 34 * sc;
-          ctx.fillStyle = "#0f172a";
-          ctx.fillRect(ex - bwBar / 2, ey - 44 * sc - hop, bwBar, 5);
-          ctx.fillStyle = "#f43f5e";
-          ctx.fillRect(ex - bwBar / 2, ey - 44 * sc - hop, bwBar * Math.max(0, en.hp / en.maxHp), 5);
+          drawFoodMonster(ctx, ex, ey, hop, sc, en);
         } else {
           if ((battleState.z || 0) > 0) {
             const groundPt = to25D(battleState.x, battleState.y, 0);
-            ctx.fillStyle = "rgba(0, 0, 0, 0.36)";
+            ctx.fillStyle = "rgba(0, 0, 0, 0.38)";
             ctx.beginPath();
-            ctx.ellipse(groundPt.x, groundPt.y + 2, 16 * item.sc, 5.5 * item.sc, 0, 0, Math.PI * 2);
+            ctx.ellipse(groundPt.x, groundPt.y + 2, 18 * item.sc, 6 * item.sc, 0, 0, Math.PI * 2);
             ctx.fill();
           }
-          drawMapleCharacter(ctx, item.px, item.py, 1.08 * item.sc, currentPlayer, battleState.dir, battleState.walkCycle, true);
+          drawFitnessHero(
+            ctx,
+            item.px,
+            item.py,
+            1.15 * item.sc,
+            currentPlayer,
+            battleState.dir,
+            battleState.walkCycle,
+            isSwinging,
+            battleState.swingPhase
+          );
         }
       });
 
@@ -1951,10 +2214,10 @@
       battleState.damageTexts.forEach(t => {
         const tp = to25D(t.x, t.y, 0);
         ctx.save();
-        ctx.font = "900 " + Math.round(15 * (t.scale || 1) * tp.scale) + 'px "Noto Sans TC", sans-serif';
+        ctx.font = "900 " + Math.round(16 * (t.scale || 1) * tp.scale) + 'px "Noto Sans TC", sans-serif';
         ctx.fillStyle = t.color;
-        ctx.strokeStyle = "rgba(15, 23, 42, 0.9)";
-        ctx.lineWidth = 3;
+        ctx.strokeStyle = "rgba(15, 23, 42, 0.95)";
+        ctx.lineWidth = 3.5;
         ctx.textAlign = "center";
         ctx.strokeText(t.text, tp.x, tp.y);
         ctx.fillText(t.text, tp.x, tp.y);
