@@ -268,4 +268,73 @@
       for (let i = battleState.particles.length - 1; i >= 0; i--) {
         const p = battleState.particles[i];
         p.x += p.vx * dt;
-        p.y
+        p.y += p.vy * dt;
+        p.vy += 280 * dt;
+        p.life -= dt;
+        if (p.life <= 0) battleState.particles.splice(i, 1);
+      }
+
+      // 磁吸經驗與能量石
+      for (let i = battleState.gems.length - 1; i >= 0; i--) {
+        const g = battleState.gems[i];
+        const dx = battleState.x - g.x;
+        const dy = battleState.y - g.y;
+        const d = Math.hypot(dx, dy) || 1;
+        if (d < 125) {
+          g.x += (dx / d) * 6.8;
+          g.y += (dy / d) * 6.8;
+        }
+        if (d < 24) {
+          const gainExp = Math.round(g.exp * serverConfig.expMult);
+          battleState.expGained += gainExp;
+          battleState.gemsGained += g.gem;
+          currentPlayer.exp += gainExp;
+          currentPlayer.gems += g.gem;
+          const need = currentPlayer.level * 100;
+          if (currentPlayer.exp >= need) {
+            currentPlayer.exp -= need;
+            currentPlayer.level++;
+            showToast(`🎉 升級至 Lv.${currentPlayer.level}！全能力提升！`, "success");
+          }
+          refreshHudUI();
+          battleState.gems.splice(i, 1);
+        }
+      }
+
+      for (let i = battleState.damageTexts.length - 1; i >= 0; i--) {
+        const t = battleState.damageTexts[i];
+        t.y -= 32 * dt;
+        t.life -= dt;
+        if (t.life <= 0) battleState.damageTexts.splice(i, 1);
+      }
+    }
+
+    window.retreatToTown = function() {
+      finishBattle(true);
+    };
+
+    async function finishBattle(victory) {
+      gameScreen = 'town';
+      currentPlayer.totalKcal += battleState.kcalBurned;
+      await syncProfileToCloud(currentPlayer);
+
+      document.getElementById('battleTopBar').classList.add('hidden');
+      document.getElementById('townMiniGuide').classList.remove('hidden');
+      refreshHudUI();
+      pushPresenceNow(true);
+
+      document.getElementById('resultBadge').textContent = victory ? '🏆' : '💪';
+      document.getElementById('resultTitle').textContent = victory ? '熱量討伐大成功！' : '力竭回城休整！';
+      document.getElementById('resultSub').textContent = `副本：${battleState.stageName}`;
+      document.getElementById('resultStats').innerHTML = `
+        <div class="flex justify-between"><span>👾 擊敗熱量怪物：</span><b class="text-white">${battleState.kills} 隻</b></div>
+        <div class="flex justify-between"><span>🔥 本場燃燒卡路里：</span><b class="text-rose-400">${battleState.kcalBurned} kcal</b></div>
+        <div class="flex justify-between"><span>⚡ 獲得健身經驗：</span><b class="text-amber-300">+${battleState.expGained} EXP</b></div>
+        <div class="flex justify-between"><span>💎 掉落能量石：</span><b class="text-sky-300">+${battleState.gemsGained} 石</b></div>
+      `;
+      document.getElementById('battleResultModal').classList.remove('hidden');
+    }
+
+    window.closeBattleResult = function() {
+      document.getElementById('battleResultModal').classList.add('hidden');
+    };
